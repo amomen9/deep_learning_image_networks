@@ -1,0 +1,6 @@
+# versions get pinned once the notebooks run end to end
+torch
+torchvision
+numpy
+matplotlib
+jupyter
