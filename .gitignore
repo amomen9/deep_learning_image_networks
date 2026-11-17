@@ -78,3 +78,11 @@ Report/*-second.pdf
 _minted*/
 
 IPYNB samples/
+
+# Oxford 102 Flowers: raw torchvision download and the 64x64 cache
+data/flowers-102/
+data/flowers102_64x64.npy
+
+# planning sheet and chart (team names and workloads, kept local)
+*.xlsx
+dataset_tasks_dependencies.png
