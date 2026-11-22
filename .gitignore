@@ -86,3 +86,6 @@ data/flowers102_64x64.npy
 # planning sheet and chart (team names and workloads, kept local)
 *.xlsx
 dataset_tasks_dependencies.png
+
+#checkpoints folder 
+/checkpoints
