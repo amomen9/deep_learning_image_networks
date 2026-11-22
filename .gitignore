@@ -89,3 +89,6 @@ dataset_tasks_dependencies.png
 
 #checkpoints folder 
 /checkpoints
+
+*.iml
+*.xml
