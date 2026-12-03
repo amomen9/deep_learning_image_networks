@@ -506,7 +506,6 @@ with torch.no_grad():
 
 
 # Ali begin: Split experiment helpers: query splits, training for a fixed number of steps, loss and accuracies
-import copy
 import math
 import time
 import pandas as pd
@@ -1041,8 +1040,6 @@ print(f"Text-to-text test: loss {t_loss:.4f} | char acc {t_char*100:.1f}% | seq 
 # In[19]:
 
 
-from collections import Counter
-
 def predict_all(model, X, batch_size=256):
     model.eval()
     with torch.no_grad():
@@ -1354,26 +1351,6 @@ X_train, X_test, y_train, y_test, yt_train, yt_test = train_test_split(
 # In[16]:
 
 
-def edit_stack(stack, position, layer=None, replace=False):
-    """Return a new nn.Sequential where `layer` is inserted at `position`.
-    replace=True  -> the layer at `position` is replaced instead
-    layer=None    -> the layer at `position` is removed"""
-    layers = list(stack)
-    if layer is None or replace:
-        if not 0 <= position < len(layers):
-            raise IndexError(f"There is no layer at position {position} (positions are 0..{len(layers) - 1})")
-    elif not 0 <= position <= len(layers):
-        raise IndexError(f"Can't insert at position {position} (positions are 0..{len(layers)})")
-
-    if layer is None:
-        del layers[position]
-    elif replace:
-        layers[position] = layer
-    else:
-        layers.insert(position, layer)     # inserting never overwrites anything
-    return nn.Sequential(*layers)
-
-
 class NeuralNetwork(nn.Module):
     def __init__(self, x=0.0, y=0.0, input=28*28, first_hidden=512, second_hidden=512,
                  first_activation=nn.ReLU, second_activation=nn.ReLU, num_classes = 10, layers=None):
@@ -1410,16 +1387,6 @@ class NeuralNetwork(nn.Module):
             raise ValueError(f"The layer sizes don't fit together: {e}") from None
         if out.shape[1] !=  self.num_classes:
             raise ValueError(f"The last layer must output {self.num_classes} classes, it outputs {out.shape[1]}")
-
-    def add_layer(self, position, layer, replace=False):
-        new_stack = edit_stack(self.linear_stack, position, layer, replace)
-        self.check_shapes(new_stack)                 # only applied if the check passes
-        self.linear_stack = new_stack
-
-    def remove_layer(self, position):
-        new_stack = edit_stack(self.linear_stack, position)
-        self.check_shapes(new_stack)
-        self.linear_stack = new_stack
 
 
 # In[17]:
@@ -1475,20 +1442,6 @@ class CNN(nn.Module):
         except RuntimeError as e:
             raise ValueError(f"The conv layers don't fit a {self.image_size}x{self.image_size} "
                              f"image with {self.in_channel} channels: {e}") from None
-
-    def _set_conv_stack(self, new_stack):
-        n_features = self.count_features(new_stack)  # fails here if the shapes are impossible
-        self.features.conv_stack = new_stack
-        first = self.classifier.linear_stack[0]
-        if first.in_features != n_features:          # flattened size changed -> new first Linear
-            self.classifier.linear_stack[0] = nn.Linear(n_features, first.out_features).to(first.weight.device)
-            self.classifier.input = n_features
-
-    def add_conv_layer(self, position, layer, replace=False):
-        self._set_conv_stack(edit_stack(self.features.conv_stack, position, layer, replace))
-
-    def remove_conv_layer(self, position):
-        self._set_conv_stack(edit_stack(self.features.conv_stack, position))
 
 
 # ## Train the digit reader
@@ -1574,7 +1527,6 @@ for i in range(5):
 
 # The classifier is not right 100% of the time so some times it might miss classify, leading to a wrong verdict about the
 # correctness of the answer generated
-import re
 
 def generate_answer(query):
     """Draw the answer to one query, e.g. '12+34' or '7-58'."""
