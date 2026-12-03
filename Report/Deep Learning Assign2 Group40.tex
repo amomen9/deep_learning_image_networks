@@ -96,9 +96,9 @@
 
 Deep generative models have become the standard way of learning the structure of high-dimensional data such as images. Instead of only classifying data, these models learn to generate samples from the data distribution. In this assignment, we use two of the most widely used architectures, the Variational Autoencoder (VAE) and the Generative Adversarial Network (GAN), to produce new images by fitting these models on the Oxford 102 Flowers dataset. We also look at sequence-to-sequence models that translate between images and text using Recurrent Neural Networks (RNNs), applied to the addition and subtraction of integers from 0 to 99 built from the MNIST dataset.
 
-A successful generative model should not only be capable of producing high-quality samples, but it must also have a meaningful and well-organized latent space. To check this, we sampled random latent vectors, passed them through the decoder/generator of the best checkpoint, and looked at the quality and variety of the generated images. We also performed latent space interpolation: we moved continuously and gradually between two points in the latent space and checked whether the sequence of images changed smoothly, without abrupt jumps.
+A successful generative model should not only be capable of producing high-quality samples, but it must also have a meaningful and well-organized latent space.
 
-In the second part of this assignment, we perform multimodal translation from text to image and vice versa using RNN-based encoder–decoder models. The task is to perform simple arithmetic, the sum and difference of two integers from 0 to 99, where the input and output are in different modalities. For the text-to-image model, we use an encoder–decoder model with an attention layer between the encoder and decoder.
+In the second part of this assignment, we perform multimodal translation from text to image and vice versa using RNN-based encoder–decoder models. The task is to perform simple arithmetic, the sum and difference of two integers from 0 to 99, where the input and output are in different modalities.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Theory}\label{sec:theory}
@@ -174,7 +174,7 @@ rather than the generator. The training can be formulated as the following optim
   \mathbb{E}_{z \sim p(z)}\big[\log\big(1 - D(G(z))\big)\big].
   \label{eq:gan-objective}
 \end{equation}
-The generator tries to make images that will not be easily distinguishable from real images by the discriminator. The discriminator tries to assign a low probability to images produced by the generator. This means that the generator learns by getting feedback from the discriminator. These two networks should be balanced in order for the training to remain stable.
+The generator tries to make images that will not be easily distinguishable from real images by the discriminator. The discriminator tries to assign a low probability to images produced by the generator. 
 
 In practice the two networks are updated in turns, using the binary
 cross-entropy (BCE) loss. Instead of minimizing $\log(1 - D(G(z)))$, the
@@ -196,10 +196,7 @@ space is the $d$-dimensional space of all possible vectors $z$, where each
 point is mapped to an image by the network. To generate a new image, we draw
 $z$ from a prior distribution $p(z) = \mathcal{N}(0, I)$ and pass it through
 the network. For the GAN, this works because the generator was trained only on
-vectors drawn from this same distribution. For the VAE, the KL term in the
-loss pulls the encoder's distributions $q(z \mid x)$ towards
-$\mathcal{N}(0, I)$, so the decoder has learned to produce images from this
-region of the latent space.
+vectors drawn from this same distribution.
 
 Generating images from random samples of the prior allows us to evaluate two
 properties of a model. First, the \emph{quality} and \emph{diversity} of the
@@ -520,14 +517,14 @@ center. Fine structure is lost: petal edges, the spikes of the thistle and the
 leaves in the background become smooth patches, and images with several small
 objects (columns 4 and 6) are reduced to a few blurred color regions.
 
-\begin{figure*}[th]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.8\textwidth]{reconstructions_cae_vae_z128.png}
+\includegraphics[width=\columnwidth]{reconstructions_cae_vae_z128.png}
 \caption{Eight validation images (top row) and their reconstructions by the CAE
 (middle row) and the VAE with $\beta=1$ (bottom row), both with $d=128$. The VAE
 decodes $\mu$.}
 \label{fig:reconstructions}
-\end{figure*}
+\end{figure}
 
 \subsubsection{Task 1.2: Variational Autoencoder}
 \label{sec:results-task1-2}
@@ -591,21 +588,21 @@ with a regular dot pattern.}
 \label{fig:gan-run0}
 \end{figure}
 
-\begin{figure*}[th]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.8\textwidth]{output.png}
+\includegraphics[width=\columnwidth]{output.png}
 \caption{Training dynamics of the final GAN (run 3): per-epoch mean losses
 (left) and mean discriminator outputs on real and generated images (right).
 The dashed line marks the theoretical equilibrium $D = 0.5$.}
 \label{fig:gan-training}
-\end{figure*}
+\end{figure}
 
 
 
 \subsubsection{Task 1.4: Latent Space Exploration}
 \label{sec:results-task1-4}
 \paragraph{GAN.}
-Figure~\ref{fig:gan-samples} shows 64 random samples from the generator of
+Figure~\ref{fig:gan-samples} shows 32 random samples from the generator of
 epoch 85. The samples are clearly recognizable as flowers and are very
 diverse: they cover many colors (red, yellow, pink, white, purple and blue),
 different petal shapes, and both green and dark backgrounds. No two samples
@@ -635,13 +632,13 @@ detailed than the endpoints.
 $z \sim \mathcal{N}(0, I)$.}
 \label{fig:gan-samples}
 \end{figure}
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.8\textwidth]{interpolation and samples.png}
+\includegraphics[width=\columnwidth]{interpolation and samples.png}
 \caption{Linear interpolation in the latent space of the GAN (run 3,
 epoch 85). Each row interpolates between a random pair $(z_1, z_2)$.}
 \label{fig:gan-interpolation}
-\end{figure*}
+\end{figure}
 
 
 \paragraph{VAE.}
@@ -676,14 +673,14 @@ $\beta=0.1,\,0.5,\,1,\,2,\,4$.}
 \label{fig:vae-samples}
 \end{figure}
 
-\begin{figure*}[th]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{vae_interpolation_z128_beta1.0.png}
+\includegraphics[width=\columnwidth]{vae_interpolation_z128_beta1.0.png}
 \caption{Linear interpolation in the latent space of the VAE ($\beta=1$,
 $d=128$). Each row interpolates between a random pair $(z_1,z_2)$, from
 $\alpha=0$ (left) to $\alpha=1$ (right).}
 \label{fig:vae-interpolation}
-\end{figure*}
+\end{figure}
 
 
 \subsection{Task 2}
