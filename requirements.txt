@@ -2,5 +2,10 @@
 torch
 torchvision
 numpy
+pandas
 matplotlib
+scipy
+opencv-python
+scikit-learn
+tqdm
 jupyter
