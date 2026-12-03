@@ -1,24 +1,42 @@
 # Introduction to Deep Learning - Assignment 2
 
-Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026.
+Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026. Group 40.
+
+## Project structure
+
+| Path | What it is |
+|---|---|
+| **A2_GenerativeModels.ipynb** | Task 1 notebook: CAE, VAE and GAN on Oxford 102 Flowers, sampling and latent interpolation |
+| **A2_GenerativeModels.py** | export of the Task 1 notebook (deliverable) |
+| **A2_RNNs.ipynb** | Task 2 notebook: data pipeline, train/test splits, image-to-text, text-to-image, stacked encoder |
+| **A2_RNNs.py** | export of the Task 2 notebook (deliverable) |
+| **A2_GenerativeModels_old.ipynb**, **A2_RNNs_old.ipynb** | the notebooks before the branches were merged, kept for reference |
+| **assignment_files/** | assignment description, grading notes and the course's starter notebooks |
+| **gan_run2_losses.csv** | per-epoch losses and discriminator outputs of the final GAN (run 3), read by the Task 1 notebook |
+| **gan_epoch085_samples.png** | samples of the final GAN at epoch 85 |
+| **weights_saved/ttirnn.pt** | trained text-to-image model, loaded by the Task 2 notebook for the accuracy check |
+| **history_saved/ttirnn.csv**, **history_saved/ttirnn_test.csv** | training history and test scores of that model |
+| **Library_\*.py**, **Experiment_only_sweeps_Task\*.py** | experiment tooling from the repository template; the notebooks do not use them |
+| **requirements.txt** | Python packages |
+| **LICENSE**, **.gitignore**, **.gitattributes** | repository files |
+
+Not tracked (see **.gitignore**): **data/** (datasets, downloaded by the notebooks) and **checkpoints/** (GAN checkpoints, one folder per run).
 
 ## Tasks
 
 - **Task 1, generative models:** CAE (Convolutional Autoencoder), VAE (Variational Autoencoder) and GAN (Generative Adversarial Network) retrained on our own image set at 64x64x3, then sampling and interpolation in the latent space
 - **Task 2, sequence modelling:** encoder-decoder LSTMs (Long Short-Term Memory) that learn two-digit addition and subtraction, with text and MNIST image sequences as input and output
 
-## Repository layout
+## Naming conventions
 
-- **A2_Task1_notebook.ipynb**, **A2_Task2_notebook.ipynb**: the two task notebooks
-- **assignment_files/**: the assignment description
-- **Report/ICML 2026/**: the report, LaTeX on the ICML 2026 template
-- **data/**: datasets (not tracked)
-- **checkpoints/**: trained models
-- **plots/**: figures for the report
+- The notebooks keep the names of the course's starter notebooks; each **.py** file has the name of its notebook.
+- GAN checkpoints: **checkpoints/RUN/epoch_NNN.pt**, one file per epoch, where RUN is the run name and NNN the epoch. Runs 0 to 2 have fixed run names (**original_course_models**, **run1_balanced**, **run2_equal_filters**), run 3 gets **run_YYYY-MM-DD_HH-MM-SS** (its start time); a second run with the same name gets **_1**, **_2**, ... appended.
+- Text-to-image model: **weights_saved/NAME.pt**, with its history in **history_saved/NAME.csv** and its test scores in **history_saved/NAME_test.csv**.
+- VAE figures and the beta-sweep table are written to **results/**.
 
 ## Requirements
 
-Global Python with the packages in **requirements.txt**:
+Global Python 3 with the packages in **requirements.txt**; a CUDA GPU is used when there is one:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -26,16 +44,25 @@ python -m pip install -r requirements.txt
 
 ## How to run
 
-Open a notebook and run all cells. The first code cell clears the kernel namespace, so a run always starts clean.
-
-Each notebook is exported to a .py file for the submission:
+Start Jupyter in the repository root, so the relative paths (**data/**, **checkpoints/**, **weights_saved/**) resolve:
 
 ```bash
-jupyter nbconvert --to script A2_Task1_notebook.ipynb A2_Task2_notebook.ipynb
+jupyter notebook
+```
+
+Open a notebook and run all cells. The first code cell clears the kernel namespace, so a run always starts clean.
+
+- **A2_GenerativeModels.ipynb:** the first run downloads Oxford 102 Flowers with torchvision into **data/flowers-102/** and saves the 64x64 images as **data/flowers102_64x64.npy**. The GAN cells train runs 0 to 3 and save a checkpoint per epoch in **checkpoints/**. The last cell loads the generator of epoch 85 of run 3 from **CKPT_PATH**: set it to the folder that run 3 wrote on your machine (checkpoints are not in the repository).
+- **A2_RNNs.ipynb:** the first run downloads MNIST into **data/**. Every model is trained in the notebook, except that the accuracy check of the text-to-image model loads **weights_saved/ttirnn.pt**, which the training cell above it overwrites when it runs.
+
+To export the notebooks to **.py** files for the submission:
+
+```bash
+jupyter nbconvert --to script A2_GenerativeModels.ipynb A2_RNNs.ipynb
 ```
 
 ## Deliverables
 
-- report: **Report/ICML 2026/Deep Learning Assign2 Group40.pdf**, at most 10 pages
+- report: **Report/Deep Learning Assign2 Group40.pdf**, at most 10 pages
 - the two notebooks and their exported **.py** files
 - every file uploaded on its own on Brightspace, no .zip or .rar
