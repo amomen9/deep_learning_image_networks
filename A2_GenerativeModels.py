@@ -57,7 +57,6 @@ import torch.nn.functional as F
 import torch.optim as optim
 from torch.utils.data import TensorDataset, DataLoader
 from torchvision import datasets, transforms
-import torch.nn.functional as F
 
 # Set device (use GPU if available, otherwise CPU)
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -203,7 +202,6 @@ grid_plot(dataset[sample_indices], name='Oxford 102 Flowers (64x64x3)', n=3)
 
 # Ali begin: Kickoff settings: seed, held-out split, latent size, pixel range, fixed latent grid and loss-log format shared by the Task 1 models
 import random
-import pandas as pd
 
 SEED = 0
 HELD_OUT_FRACTION = 0.1   # last 10% of the shuffled images, never trained on
@@ -1407,7 +1405,6 @@ train_gan(generator, discriminator, dataset_scaled, latent_dim=latent_dim, n_epo
 # Training dynamics of run 3 (final).
 # The per-epoch values were taken from the printed log of the training cell above
 # and saved to gan_run2_losses.csv (keep that file next to this notebook).
-import pandas as pd
 hist = pd.read_csv("gan_run2_losses.csv")
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4))
