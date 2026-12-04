@@ -11,7 +11,7 @@ Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026. 
 | **A2_RNNs.ipynb** | Task 2 notebook: data pipeline, train/test splits, image-to-text, text-to-image, stacked encoder |
 | **A2_RNNs.py** | export of the Task 2 notebook (deliverable) |
 | **A2_GenerativeModels_old.ipynb**, **A2_RNNs_old.ipynb** | the notebooks before the branches were merged, kept for reference |
-| **assignment_files/** | assignment description, grading notes and the course's starter notebooks |
+| **assignment_desc_files/** | assignment description, grading notes and the course's starter notebooks |
 | **gan_run2_losses.csv** | per-epoch losses and discriminator outputs of the final GAN (run 3), read by the Task 1 notebook |
 | **gan_epoch085_samples.png** | samples of the final GAN at epoch 85 |
 | **weights_saved/ttirnn.pt** | trained text-to-image model, loaded by the Task 2 notebook for the accuracy check |
