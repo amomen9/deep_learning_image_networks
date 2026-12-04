@@ -1387,9 +1387,9 @@ train_gan(generator_run2, discriminator_run2, dataset_scaled, latent_dim=latent_
 # In[ ]:
 
 
-## Run 3 (22 Nov, FINAL): latent_dim=512, both networks filters=128, mirrored channels
+## Run 3 (4 Dec, FINAL): latent_dim=512, both networks filters=128, mirrored channels
 # RESULT: no collapse, steadily improving samples. Discriminator gradually gains the
-#         upper hand from ~epoch 30 (D(x) ~0.93, D(G(z)) ~0.07) while samples keep
+#         upper hand from ~epoch 30 (D(x) ~0.92, D(G(z)) ~0.08) while samples keep
 #         improving. Epoch 85 selected for the latent-space experiments (section 1.4).
 ## Build and train the GAN model (scaled to [-1, 1])
 latent_dim = 512
@@ -1446,7 +1446,9 @@ plt.tight_layout(); plt.show()
 from torchvision.utils import make_grid
 
 #  Load the chosen generator (epoch 85 of run 3, the final model) ---
-CKPT_PATH = r"checkpoints\run_2026-11-22_12-43-26\epoch_085.pt"
+# Ali begin: Final checkpoint: epoch 85 of the 4 Dec 2026 run 3
+CKPT_PATH = r"checkpoints\run_2026-12-04_09-48-47\epoch_085.pt"
+# Ali end: Final checkpoint
 ckpt = torch.load(CKPT_PATH, map_location=device)
 gan_latent_dim = ckpt["latent_dim"]
 gan_generator = Generator(latent_dim=gan_latent_dim, out_channels=3, filters=128).to(device)
