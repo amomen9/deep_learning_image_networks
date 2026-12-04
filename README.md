@@ -16,7 +16,6 @@ Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026. 
 | **gan_epoch085_samples.png** | samples of the final GAN at epoch 85 |
 | **weights_saved/ttirnn.pt** | trained text-to-image model, loaded by the Task 2 notebook for the accuracy check |
 | **history_saved/ttirnn.csv**, **history_saved/ttirnn_test.csv** | training history and test scores of that model |
-| **Library_\*.py**, **Experiment_only_sweeps_Task\*.py** | experiment tooling from the repository template; the notebooks do not use them |
 | **requirements.txt** | Python packages |
 | **LICENSE**, **.gitignore**, **.gitattributes** | repository files |
 
