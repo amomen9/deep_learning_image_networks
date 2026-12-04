@@ -96,3 +96,5 @@ dataset_tasks_dependencies.png
 *.iml
 *.xml
 .idea/.name
+
+weights_saved/
