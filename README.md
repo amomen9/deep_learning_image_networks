@@ -13,7 +13,8 @@ Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026. 
 | **A2_GenerativeModels_Shell.ipynb**, **A2_RNNs_Shell.ipynb** | the same two notebooks without outputs (small files to read the code) |
 | **A2_GenerativeModels_old.ipynb**, **A2_RNNs_old.ipynb** | the notebooks before the branches were merged, kept for reference |
 | **assignment_desc_files/** | assignment description, grading notes and the course's starter notebooks |
-| **gan_run2_losses.csv** | per-epoch losses and discriminator outputs of the final GAN (run 3), read by the Task 1 notebook |
+| **gan_run3_losses.csv** | per-epoch losses and discriminator outputs of the final GAN (run 3), written by its training cell and plotted by the Task 1 notebook |
+| **gan_run2_losses.csv** | the same log of the earlier run 3 of 22 Nov 2026, no longer read by the notebooks |
 | **gan_epoch085_samples.png** | samples of the final GAN at epoch 85 |
 | **weights_saved/ttirnn.pt** | trained text-to-image model, loaded by the Task 2 notebook for the accuracy check |
 | **history_saved/ttirnn.csv**, **history_saved/ttirnn_test.csv** | training history and test scores of that model |
@@ -30,7 +31,7 @@ Not tracked (see **.gitignore**): **data/** (datasets, downloaded by the noteboo
 ## Naming conventions
 
 - The notebooks keep the names of the course's starter notebooks; each **.py** file has the name of its notebook.
-- GAN checkpoints: **checkpoints/RUN/epoch_NNN.pt**, one file per epoch, where RUN is the run name and NNN the epoch. Runs 0 to 2 have fixed run names (**original_course_models**, **run1_balanced**, **run2_equal_filters**), run 3 gets **run_YYYY-MM-DD_HH-MM-SS** (its start time); a second run with the same name gets **_1**, **_2**, ... appended.
+- GAN checkpoints: **checkpoints/RUN/epoch_NNN.pt**, one file per epoch, where RUN is the run name and NNN the epoch. Runs 0 to 2 have fixed run names (**original_course_models**, **run1_balanced**, **run2_equal_filters**), run 3 gets **run_YYYY-MM-DD_HH-MM-SS** (its start time); a second run with the same name gets **_1**, **_2**, ... appended. Every run folder also holds **losses.csv**, the per-epoch log of that run.
 - Text-to-image model: **weights_saved/NAME.pt**, with its history in **history_saved/NAME.csv** and its test scores in **history_saved/NAME_test.csv**.
 - VAE figures and the beta-sweep table are written to **results/**.
 
@@ -52,8 +53,8 @@ jupyter notebook
 
 Open a notebook and run all cells. The first code cell clears the kernel namespace, so a run always starts clean.
 
-- **A2_GenerativeModels.ipynb:** the first run downloads Oxford 102 Flowers with torchvision into **data/flowers-102/** and saves the 64x64 images as **data/flowers102_64x64.npy**. The GAN cells train runs 0 to 3 and save a checkpoint per epoch in **checkpoints/**. The training-dynamics cell plots run 3 from **gan_run2_losses.csv**, whose rows are copied by hand from the printed log of the run 3 training cell; after a new run 3, replace them with that run's log. The last cell loads one generator of run 3 from **CKPT_PATH** (epoch 85 in the report): set it to **checkpoints/run_YYYY-MM-DD_HH-MM-SS/epoch_NNN.pt** of the run 3 folder on your machine (checkpoints are not in the repository).
-- **A2_RNNs.ipynb:** the first run downloads MNIST into **data/**. Every model is trained in the notebook, except that the accuracy check of the text-to-image model loads **weights_saved/ttirnn.pt**, which the training cell above it overwrites when it runs.
+- **A2_GenerativeModels.ipynb:** the first run downloads Oxford 102 Flowers with torchvision into **data/flowers-102/** and saves the 64x64 images as **data/flowers102_64x64.npy**. The GAN cells train runs 0 to 3 and save a checkpoint per epoch in **checkpoints/**. Every GAN run writes its per-epoch losses and discriminator outputs to **losses.csv** in its checkpoint folder; the run 3 cell copies that file to **gan_run3_losses.csv**, which the training-dynamics cell plots. The last cell loads one generator of run 3 from **CKPT_PATH** (epoch 85 in the report): set it to **checkpoints/run_YYYY-MM-DD_HH-MM-SS/epoch_NNN.pt** of the run 3 folder on your machine (checkpoints are not in the repository).
+- **A2_RNNs.ipynb:** the first run downloads MNIST into **data/**. Training queries take their digit images from the MNIST training set and test queries from the MNIST test set. Every model is trained in the notebook, except that the accuracy check of the text-to-image model loads **weights_saved/ttirnn.pt**, which the training cell above it overwrites when it runs.
 
 To export the notebooks to **.py** files for the submission:
 
