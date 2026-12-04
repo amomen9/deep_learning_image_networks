@@ -10,6 +10,7 @@ Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026. 
 | **A2_GenerativeModels.py** | export of the Task 1 notebook (deliverable) |
 | **A2_RNNs.ipynb** | Task 2 notebook: data pipeline, train/test splits, image-to-text, text-to-image, stacked encoder |
 | **A2_RNNs.py** | export of the Task 2 notebook (deliverable) |
+| **A2_GenerativeModels_Shell.ipynb**, **A2_RNNs_Shell.ipynb** | the same two notebooks without outputs (small files to read the code) |
 | **A2_GenerativeModels_old.ipynb**, **A2_RNNs_old.ipynb** | the notebooks before the branches were merged, kept for reference |
 | **assignment_desc_files/** | assignment description, grading notes and the course's starter notebooks |
 | **gan_run2_losses.csv** | per-epoch losses and discriminator outputs of the final GAN (run 3), read by the Task 1 notebook |
@@ -19,7 +20,7 @@ Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026. 
 | **requirements.txt** | Python packages |
 | **LICENSE**, **.gitignore**, **.gitattributes** | repository files |
 
-Not tracked (see **.gitignore**): **data/** (datasets, downloaded by the notebooks) and **checkpoints/** (GAN checkpoints, one folder per run).
+Not tracked (see **.gitignore**): **data/** (datasets, downloaded by the notebooks) and **checkpoints/** (GAN checkpoints, one folder per run). The Task 1 notebook also writes **results/** (VAE figures and the beta-sweep table), which is not committed.
 
 ## Tasks
 
@@ -51,7 +52,7 @@ jupyter notebook
 
 Open a notebook and run all cells. The first code cell clears the kernel namespace, so a run always starts clean.
 
-- **A2_GenerativeModels.ipynb:** the first run downloads Oxford 102 Flowers with torchvision into **data/flowers-102/** and saves the 64x64 images as **data/flowers102_64x64.npy**. The GAN cells train runs 0 to 3 and save a checkpoint per epoch in **checkpoints/**. The last cell loads the generator of epoch 85 of run 3 from **CKPT_PATH**: set it to the folder that run 3 wrote on your machine (checkpoints are not in the repository).
+- **A2_GenerativeModels.ipynb:** the first run downloads Oxford 102 Flowers with torchvision into **data/flowers-102/** and saves the 64x64 images as **data/flowers102_64x64.npy**. The GAN cells train runs 0 to 3 and save a checkpoint per epoch in **checkpoints/**. The training-dynamics cell plots run 3 from **gan_run2_losses.csv**, whose rows are copied by hand from the printed log of the run 3 training cell; after a new run 3, replace them with that run's log. The last cell loads one generator of run 3 from **CKPT_PATH** (epoch 85 in the report): set it to **checkpoints/run_YYYY-MM-DD_HH-MM-SS/epoch_NNN.pt** of the run 3 folder on your machine (checkpoints are not in the repository).
 - **A2_RNNs.ipynb:** the first run downloads MNIST into **data/**. Every model is trained in the notebook, except that the accuracy check of the text-to-image model loads **weights_saved/ttirnn.pt**, which the training cell above it overwrites when it runs.
 
 To export the notebooks to **.py** files for the submission:
