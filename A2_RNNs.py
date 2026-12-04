@@ -213,6 +213,30 @@ for _ in range(3):
     display_sample(np.random.randint(0, len(X_text)))
 
 
+# ## Test images from the MNIST test set
+# 
+# **create_data** takes every digit image from the 60,000 MNIST training images, so a test query could show an image that a training query also shows. The next cell draws the images of the test queries again, from the 10,000 MNIST test images, for the same 20% test split (**random_state=42**) that every model uses.
+# 
+# The training queries keep their images, and the random state is restored afterwards, so the later cells draw the same random numbers as before.
+
+# In[ ]:
+
+
+# Ali begin: Test-split images: the test queries get digit images drawn from the MNIST test set instead of the training set
+np_state = np.random.get_state()   # restored below, so the later cells draw the same random numbers
+mnist_test = torchvision.datasets.MNIST(root='./data', train=False, download=True)
+MNIST_data, MNIST_labels = mnist_test.data.numpy(), mnist_test.targets.numpy()
+X_text_ts, X_img_ts, y_text_ts, y_img_ts = create_data(highest_integer)
+assert (X_text_ts == X_text).all() and (y_text_ts == y_text).all()   # same queries, only other images
+_, test_idx_img = train_test_split(np.arange(len(X_text)), test_size=0.2, random_state=42)   # the test split of every model
+X_img[test_idx_img], y_img[test_idx_img] = X_img_ts[test_idx_img], y_img_ts[test_idx_img]
+del X_text_ts, X_img_ts, y_text_ts, y_img_ts
+MNIST_data, MNIST_labels = mnist_train.data.numpy(), mnist_train.targets.numpy()
+np.random.set_state(np_state)
+print(f"{len(test_idx_img)} test queries use MNIST test images")
+# Ali end: Test-split images
+
+
 # ## Helper functions
 # 
 # The functions below will help with input/output of the data (one-hot encoding and decoding).
@@ -1083,6 +1107,36 @@ for (t, p), n in top_confusions(pred_img):
 print("\nText model, most frequent (true -> predicted) character errors:")
 for (t, p), n in top_confusions(pred_txt):
     print(f"  {t!r} -> {p!r}: {n}")
+
+
+# ### Three seeds
+# 
+# Both models are trained again with seeds 1 and 2; the two runs above are seed 0. The cell prints the test accuracies per seed, the mean and standard deviation of the sequence accuracy over the three seeds, and the gap between the two models per seed.
+
+# In[ ]:
+
+
+# Ali begin: Seed runs: both Task 2.2 models trained again with seeds 1 and 2, next to the seed 0 runs above
+def seed_runs(seeds=(1, 2)):
+    ### Test (char, seq) accuracies per model and seed; seed 0 comes from the runs above
+    accs = {'image-to-text': [(test_char, test_seq)], 'text-to-text': [(t_char, t_seq)]}
+    data = {'image-to-text': (I2TRNN, Xi_fit, Xi_val, Xi_test), 'text-to-text': (Text2TextRNN, Xt_fit, Xt_val, Xt_test)}
+    for seed in seeds:
+        for name, (make, X_fit, X_val, X_tst) in data.items():
+            torch.manual_seed(seed)
+            model, _, best = i2t_fit(make().to(device), X_fit, yi_fit, X_val, yi_val)
+            _, char_acc, seq_acc = i2t_evaluate(model, X_tst, yi_test)
+            accs[name].append((char_acc, seq_acc))
+            print(f"{name} | seed {seed} | best epoch {best} | test char acc {char_acc:.1%} | test seq acc {seq_acc:.1%}")
+    return accs
+
+seed_accs = seed_runs()
+for name, accs in seed_accs.items():
+    seq = np.array([s for _, s in accs]) * 100
+    print(f"{name}: test seq acc per seed {', '.join(f'{v:.1f}' for v in seq)} % | mean {seq.mean():.1f} %, std {seq.std(ddof=1):.1f} pp")
+gap = [(t - i) * 100 for (_, i), (_, t) in zip(seed_accs['image-to-text'], seed_accs['text-to-text'])]
+print('text-to-text minus image-to-text, test seq acc per seed:', ', '.join(f'{g:+.1f}' for g in gap), 'pp')
+# Ali end: Seed runs
 
 
 # ---
