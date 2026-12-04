@@ -146,3 +146,84 @@ Submission feedback. A few points could be improved:
 - The plots and confusion matrices are quite small, making their labels and values difficult to read.
 
 **Mapped to checks:** E9 (figure readability), R3 (length limit).
+
+
+
+### Another feedback (Introduction to Deep Learning course assignment 1)
+{
+Clarity and Readability: can you easily follow the story and understand what the authors wanted to communicate?
+The report is dense and relies on cross-referencing: Table 3 lists values as “1st/2nd/3rd” in the order of Table 1 instead of labelling them. The abstract doesn’t state any results. Several supporting results (tuned-vs-baseline curves, the resolution study, the 150 × 150 finals) were moved to the notebooks rather than summarised in the report.
+
+Completeness: were all tasks listed in the assignment fully addressed.
+All tasks that were listed in the assignment were fully addressed.
+
+Validity: do you believe that the results are valid? Are they consistent with your expectations?
+The results are valid and reported metrics are within the expected ranges. Notebook/code content agrees with what is presented in the report.
+
+Reflection: are the observations and conclusions made in the paper properly supported by experiments? Are some interesting, unexpected insights presented?
+Observations and conclusions made in the paper are well-grounded and properly supported by experiments. Some interesting, original insights were presented.
+
+Technical correctness: is the report neatly formatted, spell-checked, tables and figures contain informative captions, etc?
+The text refers to an “appendix HPO baseline”, but the report has no appendix. The title of Figure 3 shows an internal script name (“A1_T1_2_2 cifar10 cnn Overfitting…”). A few sentences are awkward (“so much save in the number of parameters”, “equal hyperparameters”).
+
+Task 2: Tell-the-time problem
+The backbone depth (B = 4) and kernel size (k = 3) were fixed in all Task 2 sweeps, and all sweeps were run at 75 × 75 only. The report doesn’t say how the “tuned reference” configuration was obtained, so the one-at-a-time sweeps start from an undocumented point. The sin/cos encoding was not implemented, so no bonus is awarded for it.
+
+Overall Feedback
+Task 2 (hyperparameter tuning, 1.75 / 2.0): The backbone depth (B = 4) and kernel size (k = 3) were fixed in all Task 2 sweeps, and all sweeps were run at 75 × 75 only. The report doesn’t say how the “tuned reference” configuration was obtained, so the one-at-a-time sweeps start from an undocumented point. The sin/cos encoding was not implemented, so no bonus is awarded for it.
+
+Clarity (-0.25): The report is dense and relies on cross-referencing: Table 3 lists values as “1st/2nd/3rd” in the order of Table 1 instead of labelling them. The abstract doesn’t state any results. Several supporting results (tuned-vs-baseline curves, the resolution study, the 150 × 150 finals) were moved to the notebooks rather than summarised in the report.
+
+Technical correctness (-0.25): The text refers to an “appendix HPO baseline”, but the report has no appendix. The title of Figure 3 shows an internal script name (“A1_T1_2_2 cifar10 cnn Overfitting…”). A few sentences are awkward (“so much save in the number of parameters”, “equal hyperparameters”).
+}
+
+### Another feedback (Somebody else's Introduction to Deep Learning course assignment 1)
+{
+Clarity and Readability:
+can you easily follow the story and understand what the authors wanted to communicate?
+The story is sometimes difficult to follow, in some cases it is not entirely clear what the authors wanted to communicate.
+
+Completeness: were all tasks listed in the assignment fully addressed.
+A significant portion of subtasks that were listed in the assignment were not fully addressed.
+
+Validity:
+do you believe that the results are valid? Are they consistent with your expectations?
+The results are valid and reported metrics are within the expected ranges. Notebook/code content agrees with what is presented in the report.
+
+Reflection:
+are the observations and conclusions made in the paper properly supported by experiments? Are some interesting, unexpected insights presented?
+Observations and conclusions made in the paper are well-grounded and properly supported by experiments. Some interesting, original insights were presented.
+
+Technical correctness:
+is the report neatly formatted, spell-checked, tables and figures contain informative captions, etc?
+The report is mostly neatly formatted, but there are a few spelling errors and some of the table captions could be more informative.
+
+Overall Feedback
+Good job on the report and code. You explored all three Task 2 formulations, including both pure regression and mixed classification-regression multi-head models. Your discussion also shows honesty about mistakes made during training. Bonus: +1 for achieving a CSE below 5 minutes.
+
+However, there are several gaps in completeness and experimental setup. In Task 1, none of the CNN hyperparameter experiments from your code were reported, and you missed transferring your top-3 Fashion-MNIST configurations to CIFAR-10. You do not mention dataset splits/shuffling and the label conversion formulas. Mismatch between the code and the report like learning rates and layer counts, and captions are missing for all tables.
+}
+
+
+### Another feedback (text mining course: assignment 1)
+Great that you have reported the execution time alongside the evaluation metrics. The discussion is
+ also very detailed and insightful! Just a few points to consider for the next assignment. Although
+ the explanations in your Jupyter notebook are nice, they are not necessary, so you can save your time
+ for the next assignment. Additionally, much of the code for this assignment should have been adapted
+ from the tutorial with only minimal changes. If that is the case, the use of Claude may not have been
+ necessary. I understand that you want to produce a polished report and well-organized code; however,
+ generally, keeping the code simple and making only the necessary changes is the better approach.
+ Consider carefully whether AI assistance is even needed for a particular task and whether it adds
+ meaningful value.
+(detail: Do not mention the use of ICML template in the report)
+
+### Another feedback (text mining course: assignment 2)
+Good job! I really liked that you included the limitations of your work and ideas for future work. It's
+ also nice that you went into detail about the methodology for each task, which is generally good practice.
+ However, since this level of detail isn't required for this assignment, you can keep it a bit shorter.
+ I would also avoid splitting every section by task number. Instead, try to make the results and discussion
+ flow more naturally, using descriptive subsections where needed.
+You mention that you checked the report with respect to the ICML guidelines. This was by no means needed and
+ ICML is not necessarily relevant to the TM course. We suspect this is an AI hallucination or something you
+ copied from a different course. For the final assignment, please be careful with this.
+ 

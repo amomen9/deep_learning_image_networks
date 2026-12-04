@@ -89,6 +89,7 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
+Generative models learn the distribution of a data set so that new samples can be drawn from it. Two of the most used ones are the variational autoencoder, which pulls the latent codes of an autoencoder towards a Gaussian prior, and the generative adversarial network, which trains a generator against a discriminator; sampling and interpolation in the latent space show how well it is organized. Encoder-decoder recurrent networks map one sequence to another through a context vector. One of their uses is learning a rule such as integer arithmetic from examples, where the accuracy on unseen inputs tells generalization from memorization. Convolutional layers let the same networks read and write images, and stacking recurrent layers can deepen the representation of the input.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -115,10 +116,7 @@ strided convolutions and the decoder uses transposed convolutions. The network
 is trained to reconstruct its input, treating the pixel values in $[0,1]$ as
 Bernoulli probabilities, which gives the binary cross-entropy (BCE) loss
 \begin{equation}
-\begin{split}
-  \mathcal{L}_{\mathrm{CAE}} &= \mathrm{BCE}(x,\hat{x}) \\
-  &= -\sum_{i=1}^{D}\big[x_i\log\hat{x}_i + (1-x_i)\log(1-\hat{x}_i)\big],
-\end{split}
+  \mathcal{L}_{\mathrm{CAE}} = -\sum_{i=1}^{D}\big[x_i\log\hat{x}_i + (1-x_i)\log(1-\hat{x}_i)\big],
   \label{eq:cae-loss}
 \end{equation}
 where $D = 64\times 64\times 3$ is the number of pixel values. Because the code
@@ -142,15 +140,13 @@ so that gradients can flow through the sampling step. The network minimizes the
 negative evidence lower bound, which has a reconstruction term (the BCE of
 Equation~\eqref{eq:cae-loss}) and a regularization term,
 \begin{equation}
-  \mathcal{L}_{\mathrm{VAE}} = \mathrm{BCE}(x,\hat{x})
-  + \beta\, D_{\mathrm{KL}},
+  \mathcal{L}_{\mathrm{VAE}} = \mathrm{BCE}(x,\hat{x}) + \beta\, D_{\mathrm{KL}},
   \label{eq:vae-loss}
 \end{equation}
+where $D_{\mathrm{KL}} = D_{\mathrm{KL}}\big(q_\phi(z\mid x)\,\|\,\mathcal{N}(0,I)\big)$
+has the closed form
 \begin{equation}
-\begin{split}
-  D_{\mathrm{KL}} &= D_{\mathrm{KL}}\big(q_\phi(z\mid x)\,\|\,\mathcal{N}(0,I)\big) \\
-  &= -\tfrac{1}{2}\sum_{j=1}^{d}\big(1+\log\sigma_j^2-\mu_j^2-\sigma_j^2\big).
-\end{split}
+  D_{\mathrm{KL}} = -\tfrac{1}{2}\sum_{j=1}^{d}\big(1+\log\sigma_j^2-\mu_j^2-\sigma_j^2\big).
   \label{eq:kl-divergence}
 \end{equation}
 The KL term pulls the distributions of all images towards the prior
@@ -174,7 +170,6 @@ rather than the generator. The training can be formulated as the following optim
   \mathbb{E}_{z \sim p(z)}\big[\log\big(1 - D(G(z))\big)\big].
   \label{eq:gan-objective}
 \end{equation}
-The generator tries to make images that will not be easily distinguishable from real images by the discriminator. The discriminator tries to assign a low probability to images produced by the generator. 
 
 In practice the two networks are updated in turns, using the binary
 cross-entropy (BCE) loss. Instead of minimizing $\log(1 - D(G(z)))$, the
@@ -182,11 +177,11 @@ generator is trained to maximize $\log D(G(z))$, i.e.\ generated images are
 labeled as ``real'' in the generator's loss. This \emph{non-saturating} loss
 gives the same fixed point but much stronger gradients early in training.
 
-A discriminator that is too strong or too weak makes training fail, because the generator no longer receives a useful signal. When the discriminator is too strong, it rejects generated images with near-certainty, so small changes in the generator's output all receive a similarly low probability and the generator gets no clear direction to improve in. On the other hand, when the discriminator is too weak, it cannot tell real images from generated ones, so it cannot tell the generator what to fix.
+A discriminator that is too strong or too weak makes training fail, because the generator no longer receives a useful signal. 
 
 The generator can also find a small set of images that the discriminator mistakenly classifies as real, and produce these images over and over again for every latent vector $z$. This is called \emph{mode collapse}: the samples lose their diversity and, in the extreme case, become identical regardless of $z$.
 
-The Deep Convolutional GAN (DCGAN)~\citep{radford2016} is a set of architectural guidelines that make GAN training more stable: strided convolutions in the discriminator and transposed convolutions in the generator instead of pooling, batch normalization in both networks (except the first layer of the discriminator and the output layer of the generator), LeakyReLU activations in the discriminator, and a $\tanh$ output in the generator, with images scaled to $[-1, 1]$.
+The Deep Convolutional GAN (DCGAN)~\citep{radford2016} is a set of architectural guidelines that make GAN training more stable: strided convolutions in the discriminator and transposed convolutions in the generator instead of pooling, batch normalization in both networks, LeakyReLU activations in the discriminator, and a $\tanh$ output in the generator, with images scaled to $[-1, 1]$.
 
 \subsubsection{Task 1.4: Latent Space Exploration}
 \label{sec:theory-task1-4}
@@ -368,21 +363,21 @@ dimension, BN: batch normalization, TConv: transposed convolution. All runs use
 the training setup of Section~\ref{sec:experiments-task1-3}.}
 \label{tab:gan-runs}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}c p{0.30\textwidth} p{0.30\textwidth} cccc@{}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}c >{\raggedright\arraybackslash}p{0.32\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth} cccc@{}}
 \toprule
-Run & Generator & Discriminator & $f_G / f_D$ & $d_z$ & Parameters G / D & Epochs \\
+Run & Generator & Discriminator & $f_G / f_D$ & $d_z$ & Params G / D & Epochs \\
 \midrule
 0 & Course model: linear layer, $4\times$ $3{\times}3$ TConv (stride 2), 128 channels, ReLU, $\tanh$ output
   & Course model: $4\times$ $3{\times}3$ conv (stride 2), 128 channels, LeakyReLU, no BN
-  & 128 / 128 & 256 & 1.1M / 0.45M & 64 \\[2pt]
+  & 128 / 128 & 256 & 1.1M / 0.45M & 64 \\
 1 & DCGAN: $4{\times}4$ TConv, channels $8f \rightarrow 4f \rightarrow 2f \rightarrow f \rightarrow 3$, BN, ReLU, $\tanh$ output
   & As run 0, with BN after every layer
-  & 64 / 128 & 256 & 4.9M / 0.45M & 60 \\[2pt]
+  & 64 / 128 & 256 & 4.9M / 0.45M & 60 \\
 2 & DCGAN (as run 1)
   & As run 1, without BN on the first layer
-  & 128 / 128 & 512 & 19.4M / 0.45M & 20 \\[2pt]
+  & 128 / 128 & 512 & 19.4M / 0.45M & 20 \\
 3 & DCGAN (as run 1)
   & DCGAN: $4\times$ $4{\times}4$ conv (stride 2), channels $128 \rightarrow 256 \rightarrow 512 \rightarrow 1024$, BN except first layer, LeakyReLU, linear + sigmoid
   & 128 / 128 & 512 & 19.4M / 11.0M & 100 \\
@@ -390,37 +385,7 @@ Run & Generator & Discriminator & $f_G / f_D$ & $d_z$ & Parameters G / D & Epoch
 \end{tabular}
 \end{table*}
 
-With the course models (run 0), the generator did not learn any structure: in
-every epoch, all samples were nearly uniform images of a single color (e.g.\
-entirely pink or black), identical across different $z$, with a regular dot
-pattern caused by the $3 \times 3$, stride-2 transposed convolutions. The
-color changed from epoch to epoch instead of improving, and by epoch 64 the
-samples had fully collapsed.
 
-In run 1, we replaced the course generator, which starts with a linear layer,
-with a DCGAN-style
-generator~\citep{radford2016unsupervisedrepresentationlearningdeep} with
-$4 \times 4$ kernels, shrinking channels and batch normalization after every
-layer except the output layer, and we added batch normalization after every
-layer of the discriminator. The model learned for a while: color blobs
-appeared around epoch 31, and petals and flower centers around epoch 49.
-However, horizontal stripe patterns then appeared in the images (epoch 51),
-which led us to believe that the discriminator was too strong. These patterns
-disappeared again by epoch 55 without any intervention.
-
-In run 2, we therefore strengthened the generator by setting
-$\textit{filters} = 128$, and increased the latent dimension from 256 to 512.
-We also removed the batch normalization from the first layer of the
-discriminator, following the DCGAN
-guidelines~\citep{radford2016unsupervisedrepresentationlearningdeep}. The
-samples stayed blurry and patchy, however. In hindsight, we had overcorrected:
-with the same \textit{filters} value the generator grew to 19.4M parameters,
-while the discriminator kept only 0.45M and was now too weak.
-
-In run 3, we therefore replaced the discriminator with a DCGAN-style one that
-mirrors the generator, bringing it to 11.0M parameters. This run was trained
-for 100 epochs, and we selected the checkpoint of epoch 85 by visually
-comparing the generated samples across epochs.
 
 
 
@@ -543,24 +508,23 @@ rises from 0.5244 to 0.5444 and the MSE from 0.01346 to 0.01850. In all runs, al
 128 latent dimensions have an average KL above 0.01 nats.
 
 \begin{table}[th]
-\caption{Validation results of the CAE and of VAEs with different $\beta$
-($d=128$). BCE: per pixel value (VAE: with a sampled $z$); KL: per image; MSE:
-per pixel value (VAE: decoding $\mu$). All VAE rows come from the $\beta$ sweep.}
+\caption{Validation results ($d=128$). BCE and MSE per pixel, KL per image.
+VAE BCE uses a sampled $z$; VAE MSE decodes $\mu$.}
 \label{tab:cae-vae}
 \centering
-\footnotesize
-\setlength{\tabcolsep}{5pt}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Model & BCE & KL & MSE \\
+Model & BCE & KL & MSE ($\times 10^{-2}$) \\
 \midrule
-CAE & 0.5278 & -- & 0.01487 \\
+CAE & .5278 & -- & 1.487 \\
 \midrule
-VAE, $\beta=0.1$ & 0.5244 & 311.6 & 0.01346 \\
-VAE, $\beta=0.5$ & 0.5271 & 168.6 & 0.01374 \\
-VAE, $\beta=1$ & 0.5307 & 111.0 & 0.01471 \\
-VAE, $\beta=2$ & 0.5361 & 74.4 & 0.01638 \\
-VAE, $\beta=4$ & 0.5444 & 43.6 & 0.01850 \\
+VAE $\beta{=}0.1$ & .5244 & 311.6 & 1.346 \\
+\phantom{VAE} $\beta{=}0.5$ & .5271 & 168.6 & 1.374 \\
+\phantom{VAE} $\beta{=}1$   & .5307 & 111.0 & 1.471 \\
+\phantom{VAE} $\beta{=}2$   & .5361 &  74.4 & 1.638 \\
+\phantom{VAE} $\beta{=}4$   & .5444 &  43.6 & 1.850 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -568,10 +532,37 @@ VAE, $\beta=4$ & 0.5444 & 43.6 & 0.01850 \\
 
 \subsubsection{Task 1.3: Generative Adversarial Network}
 \label{sec:results-task1-3}
-The outcomes of runs 0 to 2 are described in
-Section~\ref{sec:experiments-task1-3}; Figure~\ref{fig:gan-run0} shows the
-collapsed samples of the course models. Figure~\ref{fig:gan-training} shows
-the training dynamics of the final run. In the first five epochs, the
+With the course models (run 0), the generator did not learn any structure: in
+every epoch, all samples were nearly uniform images of a single color (e.g.\
+entirely pink or black), identical across different $z$, with a regular dot
+pattern caused by the $3 \times 3$, stride-2 transposed convolutions. The
+color changed from epoch to epoch instead of improving, and by epoch 64 the
+samples had fully collapsed.
+
+In run 1, we replaced the course generator, which starts with a linear layer,
+with a DCGAN-style
+generator~\citep{radford2016unsupervisedrepresentationlearningdeep} with
+$4 \times 4$ kernels, shrinking channels and batch normalization after every
+layer except the output layer, and we added batch normalization after every
+layer of the discriminator. The model learned for a while: color blobs
+appeared around epoch 31, and petals and flower centers around epoch 49.
+However, horizontal stripe patterns then appeared in the images (epoch 51),
+which led us to believe that the discriminator was too strong. These patterns
+disappeared again by epoch 55 without any intervention.
+
+In run 2, we therefore strengthened the generator by setting
+$\textit{filters} = 128$, and increased the latent dimension from 256 to 512.
+We also removed the batch normalization from the first layer of the
+discriminator, following the DCGAN
+guidelines~\citep{radford2016unsupervisedrepresentationlearningdeep}. The
+samples stayed blurry and patchy, however. In hindsight, we had overcorrected:
+with the same \textit{filters} value the generator grew to 19.4M parameters,
+while the discriminator kept only 0.45M and was now too weak.
+
+In run 3, we therefore replaced the discriminator with a DCGAN-style one that
+mirrors the generator, bringing it to 11.0M parameters. This run was trained
+for 100 epochs, and we selected the checkpoint of epoch 85 by visually
+comparing the generated samples across epochs. Figure~\ref{fig:gan-training} shows the training dynamics of the final run. In the first five epochs, the
 generator loss drops sharply from 13.8 to about 2.3, and the discriminator
 outputs move towards each other ($D(x) \approx 0.66$,
 $D(G(z)) \approx 0.34$): this is where the two networks are closest to
@@ -580,13 +571,6 @@ hand, and the generator loss rises to about 5--6. From epoch 30 onward the
 curves reach a plateau with large oscillations: $D(x)$ stays between about
 0.85 and 0.98 and $D(G(z))$ between about 0.02 and 0.17, with regular spikes in which $D(G(z))$ rises and $D(x)$ drops at the same time. The curves never approach the theoretical equilibrium of $D = 0.5$. Nevertheless, the training did not collapse, and the generated samples kept improving visually until about epoch 85, with epochs 90 to 95 of similar quality (Figure~\ref{fig:gan-samples}).
 
-\begin{figure}[th]
-\centering
-\includegraphics[width=0.6\columnwidth]{run0.png}
-\caption{Samples of the course models (run 0, epoch 5 ): nearly identical, single-colored images
-with a regular dot pattern.}
-\label{fig:gan-run0}
-\end{figure}
 
 \begin{figure}[t]
 \centering
@@ -614,12 +598,7 @@ samples consist mainly of messy textures without a clear flower.
 
 Figure~\ref{fig:gan-interpolation} shows the linear interpolations. In all
 four rows, each image differs only slightly from its neighbors, and there are
-no sudden jumps. Color changes most clearly, for example from red to magenta
-(row 1), from yellow to white (row 2) and from red through pink to white
-(row 4). Shape changes gradually as well: in row 4, a round red flower turns
-step by step into a pointed, star-shaped white one. The position of the
-flower in the image stays roughly the same, and the background changes along
-with the flower (e.g.\ from green to dark olive in row 4). Two weaker points
+no sudden jumps. Two weaker points
 are visible. In row 3, the intermediate images ($\alpha \approx 0.33$--$0.67$)
 consist of messy textures in which the flower is less clear than at either
 end, and in general the intermediate images look somewhat smoother and less
@@ -782,26 +761,26 @@ queries, with the answer read by the reader network.}
 % are filled from our runs.
 
 \begin{table*}[t]
-\caption{CAE \citep{masci2011}, VAE \citep{kingma2014} and GAN \citep{goodfellow2014generativeadversarialnetworks} side by side. The first six rows follow from the model definitions, the last three from our runs (Section~\ref{sec:results-task1}). KL: Kullback-Leibler divergence, BCE: binary cross-entropy.}
+\caption{CAE \citep{masci2011}, VAE \citep{kingma2014} and GAN
+\citep{goodfellow2014generativeadversarialnetworks} compared. Upper block: by
+definition; lower block: from our runs (Section~\ref{sec:results-task1}).}
 \label{tab:gen-comparison}
 \centering
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{4pt}
-\setlength{\extrarowheight}{2pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth}*{3}{>{\raggedright\arraybackslash}p{0.26\textwidth}}@{}}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}l*{3}{>{\raggedright\arraybackslash}p{0.28\textwidth}}@{}}
 \toprule
  & CAE & VAE & GAN \\
 \midrule
-Networks & conv encoder, transposed-conv decoder & same, encoder gives $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$ & generator and discriminator \\
-Latent code & deterministic, $\mathbf{z}=f(\mathbf{x})$ & sampled, $\mathbf{z}=\boldsymbol{\mu}+\boldsymbol{\sigma}\odot\boldsymbol{\epsilon}$ & noise input of the generator \\
-Prior on $\mathbf{z}$ & none & $\mathcal{N}(\mathbf{0},\mathbf{I})$ through the KL term & $\mathcal{N}(\mathbf{0},\mathbf{I})$ by construction \\
-New images & no prior to sample from & decode $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ & generate from $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ \\
-Loss & reconstruction & reconstruction + KL & adversarial BCE, one for each network \\
-Optimization & one optimizer & one optimizer & two Adam optimizers, alternating steps \\
+Networks & Conv encoder, transposed-conv decoder & Same; encoder outputs $\boldsymbol{\mu},\boldsymbol{\sigma}$ & Generator + discriminator \\
+Latent $\mathbf{z}$ & $f(\mathbf{x})$, no prior & $\boldsymbol{\mu}+\boldsymbol{\sigma}\odot\boldsymbol{\epsilon}$; $\mathcal{N}(\mathbf{0},\mathbf{I})$ prior via KL & Noise input, $\mathcal{N}(\mathbf{0},\mathbf{I})$ \\
+Sampling & Not possible & Decode $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ & Generate from $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ \\
+Loss / optim. & Reconstruction; 1 optimizer & Reconstruction + KL; 1 optimizer & BCE per network; 2 Adam, alternating \\
 \midrule
-Training stability & smooth, stable; no overfitting & stable for all $\beta$; no posterior collapse & needed balanced networks (DCGAN); final run stable but $D$ dominates \\
-Sample quality & no samples (no prior); blurry reconstructions & varied colors; blurry blobs without petal detail & varied colors and shapes; distorted petals, messy textures \\
-Interpolation & not examined & smooth fading of colors; midpoints paler & smooth changes in color and shape; midpoints less detailed \\
+Stability & Stable, no overfitting & Stable for all $\beta$, no posterior collapse & Needed DCGAN balance; $D$ dominates \\
+Samples & None; blurry reconstructions & Varied colors; blurry blobs, no petals & Varied colors/shapes; distorted petals \\
+Interpolation & Not examined & Smooth color fade; pale midpoints & Smooth color/shape; less detailed midpoints \\
 \bottomrule
 \end{tabular}
 \end{table*}
