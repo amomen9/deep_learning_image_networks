@@ -14,7 +14,6 @@ Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026. 
 | **A2_GenerativeModels_old.ipynb**, **A2_RNNs_old.ipynb** | the notebooks before the branches were merged, kept for reference |
 | **assignment_desc_files/** | assignment description, grading notes and the course's starter notebooks |
 | **gan_run3_losses.csv** | per-epoch losses and discriminator outputs of the final GAN (run 3), written by its training cell and plotted by the Task 1 notebook |
-| **gan_run2_losses.csv** | the same log of the earlier run 3 of 22 Nov 2026, no longer read by the notebooks |
 | **gan_epoch085_samples.png** | samples of the final GAN at epoch 85 |
 | **weights_saved/ttirnn.pt** | trained text-to-image model, loaded by the Task 2 notebook for the accuracy check |
 | **history_saved/ttirnn.csv**, **history_saved/ttirnn_test.csv** | training history and test scores of that model |
