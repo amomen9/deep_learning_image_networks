@@ -171,6 +171,10 @@ def create_data(highest_integer, num_addends=2, operands=['+', '-']):
 # In[5]:
 
 
+# Ali begin: GPU determinism: cuDNN uses only deterministic algorithms, so a rerun on the same machine and library versions repeats the results
+torch.backends.cudnn.deterministic = True
+torch.backends.cudnn.benchmark = False
+# Ali end: GPU determinism
 random.seed(0)
 np.random.seed(0)
 torch.manual_seed(0)

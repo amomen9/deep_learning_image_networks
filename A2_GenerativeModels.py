@@ -214,6 +214,8 @@ def set_seed(seed=SEED):
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True   ### only deterministic cuDNN algorithms, so a rerun on the same machine repeats
+    torch.backends.cudnn.benchmark = False
 
 def split_held_out(data, fraction=HELD_OUT_FRACTION):
     ### prepare_flowers already shuffled the images, so the last ones are a random subset
