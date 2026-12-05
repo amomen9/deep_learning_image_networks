@@ -171,10 +171,10 @@ def create_data(highest_integer, num_addends=2, operands=['+', '-']):
 # In[5]:
 
 
-# Ali begin: GPU determinism: cuDNN uses only deterministic algorithms, so a rerun on the same machine and library versions repeats the results
+# Begin: GPU determinism: cuDNN uses only deterministic algorithms, so a rerun on the same machine and library versions repeats the results
 torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
-# Ali end: GPU determinism
+# End: GPU determinism
 random.seed(0)
 np.random.seed(0)
 torch.manual_seed(0)
@@ -226,7 +226,7 @@ for _ in range(3):
 # In[7]:
 
 
-# Ali begin: Test-split images: the test queries get digit images drawn from the MNIST test set instead of the training set
+# Begin: Test-split images: the test queries get digit images drawn from the MNIST test set instead of the training set
 np_state = np.random.get_state()   # restored below, so the later cells draw the same random numbers
 mnist_test = torchvision.datasets.MNIST(root='./data', train=False, download=True)
 MNIST_data, MNIST_labels = mnist_test.data.numpy(), mnist_test.targets.numpy()
@@ -238,7 +238,7 @@ del X_text_ts, X_img_ts, y_text_ts, y_img_ts
 MNIST_data, MNIST_labels = mnist_train.data.numpy(), mnist_train.targets.numpy()
 np.random.set_state(np_state)
 print(f"{len(test_idx_img)} test queries use MNIST test images")
-# Ali end: Test-split images
+# End: Test-split images
 
 
 # ## Helper functions
@@ -384,7 +384,7 @@ class Text2TextRNN(nn.Module):
 # In[11]:
 
 
-# Ali begin: Pipeline analysis: one-hot rows of one query, facts about the data and the tensor shapes inside Text2TextRNN
+# Begin: Pipeline analysis: one-hot rows of one query, facts about the data and the tensor shapes inside Text2TextRNN
 from collections import Counter
 
 def show_one_hot(query='81+24'):
@@ -427,7 +427,7 @@ def show_text2text_shapes(batch_size=4):
 show_one_hot()
 show_data_facts()
 show_text2text_shapes()
-# Ali end: Pipeline analysis
+# End: Pipeline analysis
 
 
 # #### Observations
@@ -533,7 +533,7 @@ with torch.no_grad():
 # In[13]:
 
 
-# Ali begin: Split experiment helpers: query splits, training for a fixed number of steps, loss and accuracies
+# Begin: Split experiment helpers: query splits, training for a fixed number of steps, loss and accuracies
 import math
 import time
 import pandas as pd
@@ -639,7 +639,7 @@ def summarize_runs(results, label):
                      'train seq acc (%)': stat('fit_seq'), 'test char acc (%)': stat('test_char'),
                      'test seq acc (%)': stat('test_seq')})
     return pd.DataFrame(rows)
-# Ali end: Split experiment helpers
+# End: Split experiment helpers
 
 
 # #### Runs
@@ -649,9 +649,9 @@ def summarize_runs(results, label):
 # In[14]:
 
 
-# Ali begin: Split runs: Text2TextRNN on the 50/50, 25/75 and 10/90 splits, three seeds each
+# Begin: Split runs: Text2TextRNN on the 50/50, 25/75 and 10/90 splits, three seeds each
 split_results = run_all_splits(lambda: Text2TextRNN(), '1 layer')
-# Ali end: Split runs
+# End: Split runs
 
 
 # #### Results
@@ -661,9 +661,9 @@ split_results = run_all_splits(lambda: Text2TextRNN(), '1 layer')
 # In[15]:
 
 
-# Ali begin: Split summary: accuracies per split
+# Begin: Split summary: accuracies per split
 display(summarize_runs(split_results, '1 layer'))
-# Ali end: Split summary
+# End: Split summary
 
 
 # The curves show the training loss, the validation loss and the validation sequence accuracy after every epoch, against the number of gradient steps (line: mean over the seeds, band: lowest to highest seed).
@@ -671,7 +671,7 @@ display(summarize_runs(split_results, '1 layer'))
 # In[16]:
 
 
-# Ali begin: Split curves: training loss, validation loss and validation sequence accuracy per split
+# Begin: Split curves: training loss, validation loss and validation sequence accuracy per split
 def plot_split_curves(result_sets, title):
     ### result_sets: {label: results}; one color per split, one line style per label
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
@@ -696,7 +696,7 @@ def plot_split_curves(result_sets, title):
     plt.show()
 
 plot_split_curves({'1 layer': split_results}, 'Text2TextRNN on three train/test splits')
-# Ali end: Split curves
+# End: Split curves
 
 
 # #### Failure modes
@@ -716,7 +716,7 @@ plot_split_curves({'1 layer': split_results}, 'Text2TextRNN on three train/test 
 # In[17]:
 
 
-# Ali begin: Failure-mode labels: operands, operator, answer kind, carry or borrow, and the error type of a wrong answer
+# Begin: Failure-mode labels: operands, operator, answer kind, carry or borrow, and the error type of a wrong answer
 import re
 
 def parse_query(query):
@@ -786,7 +786,7 @@ def error_rates(labels):
 split_labels = pd.concat([label_test_queries(r) for r in split_results])
 display(accuracy_by_group(split_labels))
 display(error_rates(split_labels))
-# Ali end: Failure-mode labels
+# End: Failure-mode labels
 
 
 # Left: the test sequence error against the true answer value $v$ (bins of 10, all seeds). The dotted lines mark $v = 0$, where the sign changes, and $v = 100$, where the answer gets a third digit. Right: the same errors split by error type.
@@ -794,7 +794,7 @@ display(error_rates(split_labels))
 # In[18]:
 
 
-# Ali begin: Failure-mode plots: error rate against the answer value, and the error types per split
+# Begin: Failure-mode plots: error rate against the answer value, and the error types per split
 from itertools import zip_longest
 from matplotlib.lines import Line2D
 
@@ -847,7 +847,7 @@ def plot_error_profile(label_sets):
     plt.show()
 
 plot_error_profile({'1 layer': split_labels})
-# Ali end: Failure-mode plots
+# End: Failure-mode plots
 
 
 # The query grid of seed 0: every cell is one query $(a, b)$; gray: a training or validation query, white: a test query answered right, red: a test query answered wrong.
@@ -855,7 +855,7 @@ plot_error_profile({'1 layer': split_labels})
 # In[19]:
 
 
-# Ali begin: Query grid: training queries and right and wrong test answers over all (a, b) pairs
+# Begin: Query grid: training queries and right and wrong test answers over all (a, b) pairs
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch
 
@@ -883,7 +883,7 @@ def plot_query_grid(runs, title):
     plt.show()
 
 plot_query_grid({f'train {r["fraction"]:.0%}': r for r in split_results if r['seed'] == 0}, 'One-layer model, seed 0')
-# Ali end: Query grid
+# End: Query grid
 
 
 # A few wrong answers of the 10% split (seed 0), at most two per error type:
@@ -891,12 +891,12 @@ plot_query_grid({f'train {r["fraction"]:.0%}': r for r in split_results if r['se
 # In[20]:
 
 
-# Ali begin: Failure examples: at most two wrong answers per error type, train 10%, seed 0
+# Begin: Failure examples: at most two wrong answers per error type, train 10%, seed 0
 example_labels = split_labels[(split_labels['fraction'] == 0.1) & (split_labels['seed'] == 0) & ~split_labels['right']]
 display(example_labels.groupby('error type', sort=False).head(2)
         .sort_values('error type', key=lambda s: s.map(ERROR_TYPES.index))
         [['query', 'true', 'pred', 'error type', 'answer kind', 'carry or borrow']].reset_index(drop=True))
-# Ali end: Failure examples
+# End: Failure examples
 
 
 # #### Observations
@@ -1134,7 +1134,7 @@ for (t, p), n in top_confusions(pred_txt):
 # In[28]:
 
 
-# Ali begin: Seed runs: both Task 2.2 models trained again with seeds 1 and 2, next to the seed 0 runs above
+# Begin: Seed runs: both Task 2.2 models trained again with seeds 1 and 2, next to the seed 0 runs above
 def seed_runs(seeds=(1, 2)):
     ### Test (char, seq) accuracies per model and seed; seed 0 comes from the runs above
     accs = {'image-to-text': [(test_char, test_seq)], 'text-to-text': [(t_char, t_seq)]}
@@ -1154,7 +1154,7 @@ for name, accs in seed_accs.items():
     print(f"{name}: test seq acc per seed {', '.join(f'{v:.1f}' for v in seq)} % | mean {seq.mean():.1f} %, std {seq.std(ddof=1):.1f} pp")
 gap = [(t - i) * 100 for (_, i), (_, t) in zip(seed_accs['image-to-text'], seed_accs['text-to-text'])]
 print('text-to-text minus image-to-text, test seq acc per seed:', ', '.join(f'{g:+.1f}' for g in gap), 'pp')
-# Ali end: Seed runs
+# End: Seed runs
 
 
 # ---
@@ -1581,7 +1581,7 @@ print(f"reader on GENERATED    | digit acc {d:.3f} | sequence acc {s:.3f}")
 # Generated (left) vs real (right) answer images, with what the reader sees
 queries = decode_labels(X_test[:5])
 gen_text = read_images(gen[:5])
-# Ali begin: Report size: the five examples in one grid, two query pairs per row, one report column wide, 7 pt titles
+# Begin: Report size: the five examples in one grid, two query pairs per row, one report column wide, 7 pt titles
 fig, axes = plt.subplots(3, 5, figsize=(3.25, 1.45), dpi=300, gridspec_kw={'width_ratios': [1, 1, 0.15, 1, 1]})
 for ax in axes.flat:
     ax.axis("off")
@@ -1595,7 +1595,7 @@ for i in range(5):
     print(f"Query {i + 1}: '{queries[i]}'")
 plt.tight_layout(pad=0.2, w_pad=0.2, h_pad=0.2)
 plt.show()
-# Ali end: Report size
+# End: Report size
 
 
 # ## Try your own query
@@ -1645,10 +1645,10 @@ def ask_query():
 
 
 #ask_query()
-# Ali begin: Fixed queries: draws the answer for a set list of queries, no typing needed
+# Begin: Fixed queries: draws the answer for a set list of queries, no typing needed
 for q in ["3+4", "12+34", "58+67", "99+99", "50-50", "7-58", "10-99"]:
     generate_answer(q)
-# Ali end: Fixed queries
+# End: Fixed queries
 
 
 # ---
@@ -1681,7 +1681,7 @@ for q in ["3+4", "12+34", "58+67", "99+99", "50-50", "7-58", "10-99"]:
 # In[42]:
 
 
-# Ali begin: Stacked encoder: Text2TextRNN with num_layers LSTM layers in the encoder; the decoder gets the top layer's last hidden state
+# Begin: Stacked encoder: Text2TextRNN with num_layers LSTM layers in the encoder; the decoder gets the top layer's last hidden state
 class Text2TextRNNStacked(Text2TextRNN):
     def __init__(self, num_layers=2, **kwargs):
         super().__init__(**kwargs)
@@ -1700,23 +1700,23 @@ print("output shape:", tuple(stacked_check(X_text_onehot[:4]).shape))
 print(f"parameters: one layer {sum(p.numel() for p in Text2TextRNN().parameters()):,}, "
       f"two layers {sum(p.numel() for p in stacked_check.parameters()):,}, "
       f"one layer with H = 330 {sum(p.numel() for p in Text2TextRNN(hidden_size=330).parameters()):,}")
-# Ali end: Stacked encoder
+# End: Stacked encoder
 
 
 # In[43]:
 
 
-# Ali begin: Stacked runs: the two-layer encoder on the same splits and seeds as in Task 2.1
+# Begin: Stacked runs: the two-layer encoder on the same splits and seeds as in Task 2.1
 stacked_results = run_all_splits(lambda: Text2TextRNNStacked(num_layers=2), '2 layers')
-# Ali end: Stacked runs
+# End: Stacked runs
 
 
 # In[44]:
 
 
-# Ali begin: Size control: one layer with H = 330, about as many parameters as the two-layer model, same splits and seeds
+# Begin: Size control: one layer with H = 330, about as many parameters as the two-layer model, same splits and seeds
 wide_results = run_all_splits(lambda: Text2TextRNN(hidden_size=330), '1 layer, H = 330')
-# Ali end: Size control
+# End: Size control
 
 
 # ### Results
@@ -1726,7 +1726,7 @@ wide_results = run_all_splits(lambda: Text2TextRNN(hidden_size=330), '1 layer, H
 # In[45]:
 
 
-# Ali begin: Depth comparison: accuracies of the three encoders, the paired change per seed, and the curves
+# Begin: Depth comparison: accuracies of the three encoders, the paired change per seed, and the curves
 depth_sets = {'1 layer': split_results, '2 layers': stacked_results, '1 layer, H = 330': wide_results}
 depth_table = pd.concat([summarize_runs(results, label) for label, results in depth_sets.items()])
 depth_order = {f"{f:.0%}/{1 - f:.0%}": i for i, f in enumerate(SPLIT_TRAIN_FRACTIONS)}
@@ -1738,7 +1738,7 @@ for label in ['2 layers', '1 layer, H = 330']:
         print(f"{label} minus 1 layer, train {fraction:.0%}, test seq acc per seed: "
               + ', '.join(f"{(other['test_seq'] - one['test_seq']) * 100:+.1f}" for one, other in pairs) + ' pp')
 plot_split_curves(depth_sets, 'One layer, H = 256 (solid), two layers (dashed) and one layer, H = 330 (dotted)')
-# Ali end: Depth comparison
+# End: Depth comparison
 
 
 # ### Failure modes
@@ -1748,14 +1748,14 @@ plot_split_curves(depth_sets, 'One layer, H = 256 (solid), two layers (dashed) a
 # In[46]:
 
 
-# Ali begin: Depth failure modes: accuracy per label and error types of the three encoders
+# Begin: Depth failure modes: accuracy per label and error types of the three encoders
 depth_labels = {label: pd.concat([label_test_queries(r) for r in results]) for label, results in depth_sets.items()}
 display(pd.concat({label: accuracy_by_group(labels) for label, labels in depth_labels.items()}, axis=1))
 display(pd.concat({label: error_rates(labels) for label, labels in depth_labels.items()}, axis=1))
 plot_error_profile(depth_labels)
 plot_query_grid({f'{label}, train 10%': r for label, results in depth_sets.items()
                  for r in results if r['fraction'] == 0.1 and r['seed'] == 0}, 'Train 10%, seed 0')
-# Ali end: Depth failure modes
+# End: Depth failure modes
 
 
 # ### Representation probe
@@ -1773,7 +1773,7 @@ plot_query_grid({f'{label}, train 10%': r for label, results in depth_sets.items
 # In[47]:
 
 
-# Ali begin: Representation probe: test R^2 of ridge regressions from the encoder context to a, b and the answer value
+# Begin: Representation probe: test R^2 of ridge regressions from the encoder context to a, b and the answer value
 from sklearn.linear_model import Ridge
 
 def context_vectors(net, X, batch_size=4096):
@@ -1804,7 +1804,7 @@ probe_order = pd.MultiIndex.from_product([[f'{f:.0%}' for f in SPLIT_TRAIN_FRACT
 probe_table = (pd.DataFrame(probe_rows).groupby(['train', 'encoder', 'weights'])[['a', 'b', 'answer v']]
                .mean().reindex(probe_order).round(3))
 display(probe_table)
-# Ali end: Representation probe
+# End: Representation probe
 
 
 # ### Observations
