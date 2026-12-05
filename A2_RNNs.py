@@ -1581,16 +1581,16 @@ print(f"reader on GENERATED    | digit acc {d:.3f} | sequence acc {s:.3f}")
 # Generated (left) vs real (right) answer images, with what the reader sees
 queries = decode_labels(X_test[:5])
 gen_text = read_images(gen[:5])
-# Begin: Report size: the five examples in one grid, two query pairs per row, one report column wide, 7 pt titles
+# Begin: Report size: the five examples in one grid, two query pairs per row, one report column wide, 7 pt titles with the answers as plain numbers
 fig, axes = plt.subplots(3, 5, figsize=(3.25, 1.45), dpi=300, gridspec_kw={'width_ratios': [1, 1, 0.15, 1, 1]})
 for ax in axes.flat:
     ax.axis("off")
 for i in range(5):
     row, pair = divmod(i, 2)   ### two query pairs per row, an empty narrow column between them
     ax_gen, ax_real = axes[row, 3 * pair], axes[row, 3 * pair + 1]
-    ax_gen.set_title(f"generated: '{gen_text[i]}'", fontsize=7)
+    ax_gen.set_title(f"generated: {gen_text[i].strip()}", fontsize=7)
     ax_gen.imshow(np.hstack(gen[i].numpy()), cmap="gray")
-    ax_real.set_title(f"real: '{yt_test[i]}'", fontsize=7)
+    ax_real.set_title(f"real: {yt_test[i].strip()}", fontsize=7)
     ax_real.imshow(np.hstack(y_test[i].numpy()), cmap="gray")
     print(f"Query {i + 1}: '{queries[i]}'")
 plt.tight_layout(pad=0.2, w_pad=0.2, h_pad=0.2)
