@@ -264,7 +264,7 @@ to generate the image. Here, $W_a$ and $W_c$ are learned weight matrices.
 
 
 
-The model is trained with a pixel-wise binary cross-entropy (BCE) loss between
+The model is trained with the BCE of Equation~\eqref{eq:cae-loss}, averaged over all pixels, between
 the generated and the real answer images. The same answer digit can be drawn
 in many different handwriting styles, and the text query does not say which
 one the target image uses. A deterministic model trained with a pixel-wise
@@ -339,11 +339,11 @@ $2 \times 10^{-4}$, $\beta_1 = 0.5$ and $\beta_2 = 0.999$. The batch size is
 Latent vectors are drawn from $\mathcal{N}(0, I)$. In our final runs, we save
 a checkpoint and a grid of 9 generated samples after every epoch, and we log
 the mean losses and the mean discriminator outputs on real images, $D(x)$, and
-on generated images, $D(G(z))$. We trained four configurations, summarized in
+on generated images, $D(G(z))$. We use no label smoothing, gradient penalty or learning-rate schedule. We trained four configurations, summarized in
 Table~\ref{tab:gan-runs}.
 
 \begin{table*}[t]
-\caption{GAN configurations. $f$: the \textit{filters} parameter, $d_z$: latent
+\caption{GAN configurations. $f$: the \textit{filters} parameter, $d$: latent
 dimension, BN: batch normalization, TConv: transposed convolution. All runs use
 the training setup of Section~\ref{sec:experiments-task1-3}.}
 \label{tab:gan-runs}
@@ -352,7 +352,7 @@ the training setup of Section~\ref{sec:experiments-task1-3}.}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}c >{\raggedright\arraybackslash}p{0.32\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth} cccc@{}}
 \toprule
-Run & Generator & Discriminator & $f_G / f_D$ & $d_z$ & Params G / D & Epochs \\
+Run & Generator & Discriminator & $f_G / f_D$ & $d$ & Params G / D & Epochs \\
 \midrule
 0 & Course model: linear layer, $4\times$ $3{\times}3$ TConv (stride 2), 128 channels, ReLU, $\tanh$ output
   & Course model: $4\times$ $3{\times}3$ conv (stride 2), 128 channels, LeakyReLU, no BN
@@ -395,11 +395,11 @@ For the VAE, we use the model of the last epoch ($d=128$). For prior sampling, w
 % encoding, and the tensor shapes and roles of the encoder and decoder LSTMs
 % of the provided Text2TextRNN.
 \paragraph{Data pipeline and reference model.}
-The starter code builds all 20,000 distinct queries $a{+}b$ and $a{-}b$ with $a,b\in\{0,\dots,99\}$, padded with spaces to $T_{\mathrm{in}}=5$ characters, and their answers, from $-99$ to 198, padded to $T_{\mathrm{out}}=3$, over $V=13$ characters (digits, $+$, $-$, space). 4,950 answers are negative, 10,100 have one or two digits and 4,950 three. A one-hot batch of $B$ queries has shape $(B,5,13)$. The encoder of Text2TextRNN ($H=256$) returns outputs of shape $(B,5,256)$, of which only the last hidden state, $(1,B,256)$, is kept as the context. It is repeated three times as the decoder input $(B,3,256)$, and a linear layer maps the decoder outputs to logits $(B,3,13)$. So the decoder never sees its own outputs, and the context alone holds the whole answer, whose first character, written from the left, depends on its length.
+The starter code builds all 20,000 distinct queries $a{+}b$ and $a{-}b$ with $a,b\in\{0,\dots,99\}$, padded with spaces to $T_{\mathrm{in}}=5$ characters, and their answers, from $-99$ to 198, padded to $T_{\mathrm{out}}=3$, over $V=13$ characters (digits, $+$, $-$, space). 4,950 answers are negative, 10,100 have one or two digits and 4,950 three. A one-hot batch of $B$ queries has shape $(B,5,13)$. The encoder of Text2TextRNN ($H=256$) returns outputs of shape $(B,5,256)$, of which only the last hidden state, $(1,B,256)$, is kept as the context. It is repeated three times as the decoder input $(B,3,256)$, and a linear layer maps the decoder outputs to logits $(B,3,13)$. So the decoder never sees its own outputs, and the context alone holds the whole answer, whose first character, written from the left, depends on its length. No Task 2 model uses teacher forcing, a learning-rate schedule, weight decay or gradient clipping.
 
 \subsubsection{Task 2.1: Generalization vs.\ Memorization}
 \label{sec:experiments-task2-1}
-We train Text2TextRNN on a share $f\in\{50\%,25\%,10\%\}$ of all queries and test it on the rest, with three seeds (0, 1, 2) that fix the split and the initial weights. 20\% of the training queries are held out for validation, which leaves 8,000, 4,000 and 1,600 for training and 10,000, 15,000 and 18,000 for testing. We use Adam~\citep{kingma2015} (learning rate $10^{-3}$, batch size 64) for 10,000 steps at every split and keep the weights of the epoch with the highest validation sequence accuracy (ties: lower validation loss), and report mean $\pm$ standard deviation over the seeds. Every wrong test answer gets one error type, checked in this order: malformed (not a number padded on the right), wrong sign, or off by 1, 2 to 9, or 10 or more from the true value $v$. We also split the test accuracy by operator, kind of answer and carry or borrow in the units column.
+We train Text2TextRNN on a share of 50\%, 25\% or 10\% of all queries and test it on the rest, with three seeds (0, 1, 2) that fix the split and the initial weights. 20\% of the training queries are held out for validation, which leaves 8,000, 4,000 and 1,600 for training and 10,000, 15,000 and 18,000 for testing. We use Adam~\citep{kingma2015} (learning rate $10^{-3}$, batch size 64) for 10,000 steps at every split and keep the weights of the epoch with the highest validation sequence accuracy (ties: lower validation loss), and report mean $\pm$ standard deviation over the seeds. Every wrong test answer gets one error type, checked in this order: malformed (not a number padded on the right), wrong sign, or off by 1, 2 to 9, or 10 or more from the true value $v$. We also split the test accuracy by operator, kind of answer and carry or borrow in the units column.
 
 \subsubsection{Task 2.2: Image-to-Text Model}
 \label{sec:experiments-task2-2}
@@ -438,7 +438,7 @@ error on the validation set (20\% of the training data). The test set is the sam
 
 To check whether the generated digits are correct, we use the convolutional
 network from Assignment~1, trained on the real answer images of the training
-set, to read each generated image. We report the \emph{digit accuracy}
+set (five epochs, Adam with learning rate $10^{-3}$, batch size 128), to read each generated image. We report the \emph{digit accuracy}
 (answer positions read correctly) and the \emph{sequence accuracy} (answers
 with all three positions correct), with the reader's accuracy on the real
 test images as an upper limit.
@@ -661,7 +661,7 @@ Train & Encoder & Train seq. & Test char. & Test seq. \\
 \bottomrule
 \end{tabular}
 \end{table}
-At every split the one-layer model answers almost all of its training queries correctly, but its test sequence accuracy falls from 96.5\% with 50\% of the queries to 27.8\% with 10\% (Table~\ref{tab:splits}). With 10\% the training loss falls to about $10^{-3}$, while the validation loss rises after about 3,100 to 3,400 steps. Off-by-1 answers are the largest error type at every split (1.65, 7.40 and 37.62\% of the test queries), while malformed answers and wrong signs together stay below 1.3\% (Figure~\ref{fig:failures}). The error peaks for answers between 0 and 9 (23.9 and 50.4\% with 50 and 25\%, against 4.0 and 11.4\% for answers from 20 to 89).Subtraction is harder than addition (82.6 against 93.0\% with 25\%), while carries and borrows make no difference (88.4 against 87.3\%).
+At every split the one-layer model answers almost all of its training queries correctly, but its test sequence accuracy falls from 96.5\% with 50\% of the queries to 27.8\% with 10\% (Table~\ref{tab:splits}). With 10\% the training loss falls to about $10^{-3}$, while the validation loss rises after about 3,100 to 3,400 steps. Off-by-1 answers are the largest error type at every split (1.65, 7.40 and 37.62\% of the test queries), while malformed answers and wrong signs together stay below 1.3\% (Figure~\ref{fig:failures}). The error peaks for answers between 0 and 9 (23.9 and 50.4\% with 50 and 25\%, against 4.0 and 11.4\% for answers from 20 to 89). Subtraction is harder than addition (82.6 against 93.0\% with 25\%), while carries and borrows make no difference (88.4 against 87.3\%).
 
 \subsubsection{Task 2.2: Image-to-Text Model}
 \label{sec:results-task2-2}
@@ -864,7 +864,7 @@ Depth helps most with 25\%, where the one-layer model is between memorizing and 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Conclusion}\label{sec:conclusion}
-Both the VAE and the GAN generate new flowers from $\mathcal{N}(0,I)$ and change smoothly along latent paths; the VAE samples stay blurry, the GAN samples are sharper but often distorted. The arithmetic models generalize only from enough queries and mostly miss by one; a second layer reduces these misses, images as input cost accuracy, and generated answer images are readable but averaged. The GAN took most of our effort: it trained stably only once its two networks were matched in capacity, which we found by changing one network at a time. Sorting the errors by type told us more than the accuracy alone. Fixing the evaluation before training (several seeds, a quality measure, separate test images) would have made our comparisons stronger.
+ The GAN took most of our effort: it trained stably only once its two networks were matched in capacity, which we found by changing one network at a time. Sorting the errors by type told us more than the accuracy alone. Fixing the evaluation before training (several seeds, a quality measure, separate test images) would have made our comparisons stronger.
 
 
 \subsection{Future Work}
