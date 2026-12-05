@@ -405,10 +405,10 @@ attention, we apply dropout~\citep{srivastava2014} ($p = 0.1$). A linear layer w
 each $\tilde{h}_t$ to a $64 \times 7 \times 7$ feature map, which two
 $4 \times 4$ transposed convolutions with stride 2 upsample to
 $32 \times 14 \times 14$ (ReLU) and $1 \times 28 \times 28$ (sigmoid). The
-same image generator is used for all three answer positions. We train for 50
+same image generator serves all three answer positions. We train for 50
 epochs with the pixel-wise BCE loss, using Adam with learning rate $10^{-3}$
 and batch size 64, and keep the weights with the lowest mean absolute pixel
-error on the validation set (20\% of the training data). The test set is the same 20\% of the queries as for the image-to-text model, with answer images from the MNIST test set.
+error on the validation set (20\% of the training data). The test set is that of the image-to-text model, with answer images from the MNIST test set.
 
 To check whether the generated digits are correct, we use the convolutional
 network of Assignment~1 (two $3\times 3$ convolutions with 32 and 64 channels, each with ReLU and $2\times 2$ max-pooling, then two ReLU layers of 512 units with dropout 0.2 and 12 outputs: ten digits, minus and blank), trained on the real answer images of the training
@@ -483,7 +483,7 @@ VAE $\beta{=}0.1$ & .5221 & 312.3 & 1.252 \\
 \label{sec:results-task1-3}
 With the course models (run 0), the generator learned no structure: in
 every epoch, the samples were nearly uniform (gray in epoch 1, green in epoch 2 and dark red from epoch 3 on), identical for all $z$, with a regular grid
-pattern caused by the $3 \times 3$, stride-2 transposed convolutions. From epoch 4 on, the discriminator gave 1.000 to real and generated images alike, so its loss stayed at the clipped maximum of 100 and the generator loss at 0. As these outputs were exactly 1 in 32-bit precision, the sigmoid of $D$ passed no gradient to either network, and training could not leave this state.
+pattern caused by the $3 \times 3$, stride-2 transposed convolutions. From epoch 4 on, the discriminator gave 1.000 to real and generated images alike, so its loss stayed at the clipped maximum of 100 and the generator loss at 0. As these outputs were exactly 1 in 32-bit precision, the sigmoid of $D$ passed no gradient to either network, and training could not recover.
 
 In run 1, we replaced the course generator, which starts with a linear layer,
 with a DCGAN-style
