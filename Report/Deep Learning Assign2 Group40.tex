@@ -57,6 +57,7 @@
 
 
 
+
 % preamble.tex belongs to the one-column assignment (geometry, lmodern, its
 % own hyperref options) and breaks the ICML layout, so it is not loaded here.
 % \input{preamble}
@@ -89,17 +90,17 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Generative models learn the distribution of a data set so that new samples can be drawn from it. Two of the most used ones are the variational autoencoder, which pulls the latent codes of an autoencoder towards a Gaussian prior, and the generative adversarial network, which trains a generator against a discriminator; sampling and interpolation in the latent space show how well it is organized. Encoder-decoder recurrent networks map one sequence to another through a context vector. One of their uses is learning a rule such as integer arithmetic from examples, where the accuracy on unseen inputs tells generalization from memorization. Convolutional layers let the same networks read and write images, and stacking recurrent layers can deepen the representation of the input.
+Generative models learn the distribution of a data set so that new samples can be drawn from it. Two of the most used ones are the variational autoencoder, which pulls the latent codes of an autoencoder towards a Gaussian prior, and the generative adversarial network, which trains a generator against a discriminator; sampling and interpolation in the latent space show how well it is organized. Encoder-decoder recurrent networks map one sequence to another through a context vector. One of their uses is learning a rule such as integer arithmetic from examples, where the accuracy on unseen inputs tells generalization from memorization. Convolutional layers let the same networks read and write images, and stacking recurrent layers can deepen the representation of the input. Such experiments show that the pixel-wise loss of the variational autoencoder blurs its samples, that the adversarial network gives sharper but often distorted images, and that arithmetic is learned from examples only when enough of them are seen, with most errors off by one.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Introduction}\label{sec:introduction}
 
-Deep generative models have become the standard way of learning the structure of high-dimensional data such as images. Instead of only classifying data, these models learn to generate samples from the data distribution. In this assignment, we use two of the most widely used architectures, the Variational Autoencoder (VAE) and the Generative Adversarial Network (GAN), to produce new images by fitting these models on the Oxford 102 Flowers dataset. We also look at sequence-to-sequence models that translate between images and text using Recurrent Neural Networks (RNNs), applied to the addition and subtraction of integers from 0 to 99 built from the MNIST dataset.
+ In this assignment, we use two of the most widely used architectures, the Variational Autoencoder (VAE) and the Generative Adversarial Network (GAN), to produce new images by fitting these models on the Oxford 102 Flowers dataset. We also look at sequence-to-sequence models that translate between images and text using Recurrent Neural Networks (RNNs), applied to the addition and subtraction of integers from 0 to 99 built from the MNIST dataset.
 
-A successful generative model should not only be capable of producing high-quality samples, but it must also have a meaningful and well-organized latent space.
+A successful generative model should not only be capable of producing high-quality samples, but it must also have a meaningful and well-organized latent space. We retrain a convolutional autoencoder (CAE), a VAE and a GAN on these images at $64\times 64\times 3$, sample from the prior $\mathcal{N}(0,I)$, interpolate between latent vectors, and compare the three models. We expect new flower images from the VAE and the GAN and a view of how their latent spaces are organized.
 
-In the second part of this assignment, we perform multimodal translation from text to image and vice versa using RNN-based encoder–decoder models. The task is to perform simple arithmetic, the sum and difference of two integers from 0 to 99, where the input and output are in different modalities.
+ In the second part, a query such as 81+24 is answered as 105, with text or MNIST images on either side. We analyze the data pipeline and the reference text-to-text model, train it on 50\%, 25\% and 10\% of all queries to see how far it generalizes and which mistakes it makes, build an image-to-text and a text-to-image model, and stack two long short-term memory (LSTM) layers in the encoder to see whether depth reduces those mistakes. We expect character and sequence accuracies on unseen queries, and generated answer images.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Theory}\label{sec:theory}
@@ -116,10 +117,10 @@ strided convolutions and the decoder uses transposed convolutions. The network
 is trained to reconstruct its input, treating the pixel values in $[0,1]$ as
 Bernoulli probabilities, which gives the binary cross-entropy (BCE) loss
 \begin{equation}
-  \mathcal{L}_{\mathrm{CAE}} = -\sum_{i=1}^{D}\big[x_i\log\hat{x}_i + (1-x_i)\log(1-\hat{x}_i)\big],
+  \mathcal{L}_{\mathrm{CAE}} = -\sum_{i=1}^{\scriptstyle P}\big[x_i\log\hat{x}_i + (1-x_i)\log(1-\hat{x}_i)\big],
   \label{eq:cae-loss}
 \end{equation}
-where $D = 64\times 64\times 3$ is the number of pixel values. Because the code
+where $P$ is the number of pixel values. Because the code
 is smaller than the image, the network has to keep only the most important
 information. However, nothing in the loss constrains where the codes of real
 images lie in the latent space, so a random $z$ can fall in a region that the
@@ -162,7 +163,7 @@ Section~\ref{sec:theory-task2-3}).
 A Generative Adversarial Network~\citep{goodfellow2014generativeadversarialnetworks} consists of two parts, a generator and a discriminator, which are trained against each other. The \emph{generator} $G$ maps a
 random latent vector $z \sim \mathcal{N}(0, I)$ to an image $G(z)$. The
 \emph{discriminator} $D$ is a binary classifier that receives an image and
-outputs the probability $D(x) \in [0,1]$ that comes from the real dataset
+outputs the probability $D(x) \in [0,1]$ that $x$ comes from the real dataset
 rather than the generator. The training can be formulated as the following optimization problem:
 \begin{equation}
   \min_G \max_D \;
@@ -185,19 +186,11 @@ The Deep Convolutional GAN (DCGAN)~\citep{radford2016} is a set of architectural
 
 \subsubsection{Task 1.4: Latent Space Exploration}
 \label{sec:theory-task1-4}
-Both the VAE and the GAN generate images by passing a vector $z$ through a
-network: the generator for the GAN and the decoder for the VAE. The latent
-space is the $d$-dimensional space of all possible vectors $z$, where each
-point is mapped to an image by the network. To generate a new image, we draw
-$z$ from a prior distribution $p(z) = \mathcal{N}(0, I)$ and pass it through
-the network. For the GAN, this works because the generator was trained only on
-vectors drawn from this same distribution.
+ 
 
 Generating images from random samples of the prior allows us to evaluate two
 properties of a model. First, the \emph{quality} and \emph{diversity} of the
-samples: the images should look realistic and differ from one another. If
-many samples are very similar regardless of $z$, this indicates mode collapse
-(Section~\ref{sec:theory-task1-3}).
+samples: the images should look realistic and differ from one another. 
 
 Second, the structure of the latent space, which we examine by linear
 interpolation between two latent vectors $z_1$ and $z_2$:
@@ -216,63 +209,59 @@ to produce realistic images.
 
 \subsubsection{Task 2.1: Generalization vs.\ Memorization}
 \label{sec:theory-task2-1}
+A sequence-to-sequence model maps an input sequence to an output sequence with an encoder and a decoder network~\citep{sutskever2014}, here both LSTMs~\citep{hochreiter1997}. Each query character at position $s=1,\dots,T_{\mathrm{in}}$ is one-hot encoded as $x_s\in\{0,1\}^V$ over a vocabulary of $V$ characters. The last encoder state $\bar{h}_{T_{\mathrm{in}}}$ is the context; the decoder receives it at every answer position $t=1,\dots,T_{\mathrm{out}}$, and a linear layer turns its output into $p_t=\mathrm{softmax}(W_o h_t+b_o)$, a distribution over the vocabulary:
+\begin{equation}
+  \begin{aligned}
+  \bar{h}_s &= \mathrm{LSTM}_{\mathrm{enc}}(x_s, \bar{h}_{s-1}),\\
+  h_t &= \mathrm{LSTM}_{\mathrm{dec}}(\bar{h}_{T_{\mathrm{in}}}, h_{t-1}).
+  \end{aligned}
+  \label{eq:seq2seq}
+\end{equation}
+Training minimizes the cross-entropy of the true characters $y_t$,
+\begin{equation}
+  \mathcal{L}_{\mathrm{CE}} = -\frac{1}{T_{\mathrm{out}}}\sum_{t=1}^{T_{\mathrm{out}}}\log p_t(y_t),
+  \label{eq:ce-loss}
+\end{equation}
+averaged over the batch. The character accuracy is the share of positions with $\hat{y}_t=y_t$, the sequence accuracy the share of answers with all positions right. A model that memorizes its training queries scores high on them and low on unseen ones, so the gap between training and test accuracy measures memorization.
 
 \subsubsection{Task 2.2: Image-to-Text Model}
 \label{sec:theory-task2-2}
 
 The image-to-text model is a sequence-to-sequence model of the kind described in
-Section~\ref{sec:theory-task2-3}, whose encoder reads five images instead of five
-one-hot characters. A convolutional network $\phi$~\citep{lecun1998gradient},
-shared by all five positions, maps each $28\times 28$ image $I_s$ to a feature
-vector $f_s=\phi(I_s)$. The sequence $f_1,\dots,f_5$ is read by an LSTM
-encoder~\citep{hochreiter1997}, whose final hidden state summarizes the query. The
-decoder is the one of the text-to-text model: the final hidden state is repeated
-for each of the three answer positions, passed through an LSTM, and a linear layer
-gives a distribution $p_t$ over the 13 characters at each position. The network is
-trained end to end with the cross-entropy loss
-\begin{equation}
-  \mathcal{L}_{\mathrm{I2T}} = -\frac{1}{3}\sum_{t=1}^{3}\log p_t(y_t),
-  \label{eq:i2t-loss}
-\end{equation}
-where $y_t$ is the correct character at position $t$. There are no labels for the
+Section~\ref{sec:theory-task2-1}, whose encoder reads one image per query character instead of a one-hot vector. A convolutional network $\psi$~\citep{lecun1998gradient},
+shared by all  positions, maps each  image $I_s$ to a feature
+vector $f_s=\psi(I_s)$. The sequence $f_1,\dots,f_{T_{\mathrm{in}}}$ is read by an LSTM
+encoder~\citep{hochreiter1997}, whose final hidden state summarizes the query.
+The decoder and the output layer are those of the text-to-text model, and the network is trained end to end with the same cross-entropy loss on the answer characters. There are no labels for the
 single images, so the CNN has to learn to read the digits only from this loss on
 the answer.
 
 \subsubsection{Task 2.3: Text-to-Image Model}
 \label{sec:theory-task2-3}
-A sequence-to-sequence model consists of two recurrent networks, an encoder
-and a decoder~\citep{sutskever2014}. In our model, both are Long Short-Term
-Memory (LSTM) networks~\citep{hochreiter1997}. The query is one-hot encoded
-and given to the encoder one character per time step, so that after the last
-character the encoder's final hidden and cell states summarize the whole
-query. Because the encoder and decoder have different hidden sizes, two linear
+The encoder reads the query as in Section~\ref{sec:theory-task2-1}, and its final hidden and cell states summarize it. Because the encoder and decoder have different hidden sizes, two linear
 ``bridge'' layers map the encoder's final hidden state and cell state to the
 size of the decoder, where they are used as its initial states. The decoder
-then runs for one time step per character of the answer, producing one output vector for each of the three answer images. We also
+then runs for one time step per character of the answer, producing one output vector for each of the  answer images. We also
 use one attention layer~\citep{luong2015effectiveapproachesattentionbasedneural} to project the encoder output
 $\bar{h}_s$ of every character in the query, so that it can be compared with
 the decoder output $h_t$ for every answer image. This results in a score:
 \begin{equation}
-  \text{score}(h_t, \bar{h}_s) = h_t^\top W_a \bar{h}_s ,
+  \displaystyle\text{score}(h_t, \bar{h}_s) = h_t^\top W_a \bar{h}_s ,
   \label{eq:attn-score}
 \end{equation}
 and by using a softmax on these scores we get the attention weights for each
 character in the query:
 \begin{equation}
-  a_{t,s} = \frac{\exp\big(\text{score}(h_t, \bar{h}_s)\big)}
+  \displaystyle a_{t,s} = \frac{\exp\big(\text{score}(h_t, \bar{h}_s)\big)}
                  {\sum_{s'} \exp\big(\text{score}(h_t, \bar{h}_{s'})\big)} .
   \label{eq:attn-weights}
 \end{equation}
-These weights show how much each query character contributes to answer
-position $t$. The context vector is the weighted sum
+ The context vector is the weighted sum
 $c_t = \sum_s a_{t,s} \bar{h}_s$, and it is combined with the decoder output
 as $\tilde{h}_t = \tanh\left(W_c [c_t ; h_t]\right)$, which is then passed on
 to generate the image. Here, $W_a$ and $W_c$ are learned weight matrices.
 
-To turn the output vector of each decoder step into an image, it is reshaped
-into a small feature map and enlarged with transposed convolutions, which
-work as the reverse of strided convolutions: each layer increases the spatial
-resolution instead of reducing it.
+
 
 The model is trained with a pixel-wise binary cross-entropy (BCE) loss between
 the generated and the real answer images. The same answer digit can be drawn
@@ -284,9 +273,11 @@ therefore expected to look like smooth, blurred ``typical'' versions of each
 digit rather than like one particular handwriting style.
 \subsubsection{Task 2.4: Multi-Layer Architectures}
 \label{sec:theory-task2-4}
+Stacking $L$ LSTM layers in the encoder~\citep{sutskever2014} lets layer $l$ read the hidden states of the layer below, $\bar{h}^{(l)}_s=\mathrm{LSTM}^{(l)}(\bar{h}^{(l-1)}_s,\bar{h}^{(l)}_{s-1})$ with $\bar{h}^{(0)}_s=x_s$, and the context becomes $\bar{h}^{(L)}_{T_{\mathrm{in}}}$. A higher layer combines what the layer below has extracted, so depth can give a more abstract representation of the query with the same decoder. An LSTM layer with input size $d_{\mathrm{in}}$ and hidden size $H$ has $4(d_{\mathrm{in}}H+H^2+2H)$ parameters.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Experiments}\label{sec:experiments}
+The course gave two starter notebooks: the CAE, VAE and GAN networks with their training loops for a face set, and the generation, one-hot encoding and Text2TextRNN reference model of the arithmetic queries. We kept these parts, swapped the faces for our flowers, and gave the CAE and the VAE one shared setting ($d=128$, 128 filters, batch size 64, 20 epochs) so that they can be compared. Everything else below we added: the $\beta$ sweep, the GAN variants, the split and error analysis, and the image-to-text, text-to-image and stacked models.
 
 \subsection{Task 1}
 \label{sec:experiments-task1}
@@ -321,8 +312,7 @@ the three color channels. We train with the BCE loss of
 Equation~\eqref{eq:cae-loss}, using Adam with learning rate $10^{-3}$, batch size
 64, 20 epochs and seed 0, and we use the weights of the last epoch. After every
 epoch, we evaluate on the validation set. We report the BCE per pixel value (the
-loss divided by $D$) and the mean squared error (MSE) per pixel value, which has
-a simpler scale than the BCE and can be compared between models.
+loss divided by $P$) and the mean squared error (MSE) per pixel value.
 
 \subsubsection{Task 1.2: Variational Autoencoder}
 \label{sec:experiments-task1-2}
@@ -332,20 +322,14 @@ followed by two linear layers that output $\mu$ and $\log\sigma^2$ ($d=128$), an
 the same decoder. The latent vector is sampled with
 Equation~\eqref{eq:reparam}, and the loss is Equation~\eqref{eq:vae-loss} with
 $\beta=1$. The optimizer, batch size, number of epochs, filters, seed and data
-split are the same as for the CAE. We track the reconstruction term and
-$D_{\mathrm{KL}}$ (Equation~\eqref{eq:kl-divergence}) separately, per image, on
-the training and validation sets; the reconstruction term of a validation image
-is computed with a sampled $z$. To study the trade-off between the two terms, we
+split are the same as for the CAE.  To study the trade-off between the two terms, we
 also trained VAEs with $\beta \in \{0.1, 0.5, 2, 4\}$, with everything else
-unchanged. For these models, we report the reconstruction BCE per pixel value,
-$D_{\mathrm{KL}}$, and the MSE of the image decoded from $\mu$ without sampling,
-which makes it comparable with the CAE.
+unchanged. 
 
 
 \subsubsection{Task 1.3: Generative Adversarial Network}
 \label{sec:experiments-task1-3}
-All GAN runs use the same training procedure. The images are scaled to
-$[-1, 1]$ to match the $\tanh$ output of the generator. The discriminator and
+  The discriminator and
 generator are updated in turns on each batch, both with the BCE loss; the
 generator uses the non-saturating loss (Section~\ref{sec:theory-task1-3}).
 Each network has its own Adam optimizer with learning rate
@@ -371,7 +355,7 @@ Run & Generator & Discriminator & $f_G / f_D$ & $d_z$ & Params G / D & Epochs \\
 \midrule
 0 & Course model: linear layer, $4\times$ $3{\times}3$ TConv (stride 2), 128 channels, ReLU, $\tanh$ output
   & Course model: $4\times$ $3{\times}3$ conv (stride 2), 128 channels, LeakyReLU, no BN
-  & 128 / 128 & 256 & 1.1M / 0.45M & 64 \\
+  & 128 / 128 & 256 & 1.1M / 0.45M & 20 \\
 1 & DCGAN: $4{\times}4$ TConv, channels $8f \rightarrow 4f \rightarrow 2f \rightarrow f \rightarrow 3$, BN, ReLU, $\tanh$ output
   & As run 0, with BN after every layer
   & 64 / 128 & 256 & 4.9M / 0.45M & 60 \\
@@ -393,17 +377,12 @@ Run & Generator & Discriminator & $f_G / f_D$ & $d_z$ & Params G / D & Epochs \\
 \subsubsection{Task 1.4: Latent Space Exploration}
 \label{sec:experiments-task1-4}
 
-For the GAN, we use the generator from epoch 85 of run 3. We selected this
-epoch by visual inspection, as its samples looked the best to us; epochs 90
-to 95 also gave good samples, but we preferred epoch 85. The generator is used
-in evaluation mode, so that batch normalization uses the statistics collected
-during training. For prior sampling, we draw 64 latent vectors
+For the GAN, we use the generator from epoch 85 of run 3.   For prior sampling, we draw 64 latent vectors
 $z \sim \mathcal{N}(0, I)$ with a fixed random seed (0) and show the generated
 images in an $8 \times 8$ grid. For interpolation, we draw 4 random pairs
 $(z_1, z_2)$ from $\mathcal{N}(0, I)$ and apply
 Equation~\eqref{eq:interpolation} at 10 evenly spaced values of $\alpha$
-between 0 and 1, giving one row of 10 images per pair. In both experiments,
-the generator output is rescaled from $[-1, 1]$ to $[0, 1]$ for display.
+between 0 and 1, giving one row of 10 images per pair. 
 
 For the VAE, we use the model of the last epoch ($d=128$). For prior sampling, we draw 8 latent vectors $z \sim \mathcal{N}(0, I)$ with a fixed seed (0) and decode them with the VAEs of all five values of $\beta$. For interpolation, we draw 3 random pairs $(z_1, z_2)$ from $\mathcal{N}(0, I)$ and apply Equation~\eqref{eq:interpolation} at 10 evenly spaced values of $\alpha$ between 0 and 1, using the model with $\beta=1$.
 
@@ -415,9 +394,11 @@ For the VAE, we use the model of the last epoch ($d=128$). For prior sampling, w
 % encoding, and the tensor shapes and roles of the encoder and decoder LSTMs
 % of the provided Text2TextRNN.
 \paragraph{Data pipeline and reference model.}
+The starter code builds all 20,000 distinct queries $a{+}b$ and $a{-}b$ with $a,b\in\{0,\dots,99\}$, padded with spaces to $T_{\mathrm{in}}=5$ characters, and their answers, from $-99$ to 198, padded to $T_{\mathrm{out}}=3$, over $V=13$ characters (digits, $+$, $-$, space). 4,950 answers are negative, 10,100 have one or two digits and 4,950 three. A one-hot batch of $B$ queries has shape $(B,5,13)$. The encoder of Text2TextRNN ($H=256$) returns outputs of shape $(B,5,256)$, of which only the last hidden state, $(1,B,256)$, is kept as the context. It is repeated three times as the decoder input $(B,3,256)$, and a linear layer maps the decoder outputs to logits $(B,3,13)$. So the decoder never sees its own outputs, and the context alone holds the whole answer, whose first character, written from the left, depends on its length.
 
 \subsubsection{Task 2.1: Generalization vs.\ Memorization}
 \label{sec:experiments-task2-1}
+We train Text2TextRNN on a share $f\in\{50\%,25\%,10\%\}$ of all queries and test it on the rest, with three seeds (0, 1, 2) that fix the split and the initial weights. 20\% of the training queries are held out for validation, which leaves 8,000, 4,000 and 1,600 for training and 10,000, 15,000 and 18,000 for testing. We use Adam~\citep{kingma2015} (learning rate $10^{-3}$, batch size 64) for 10,000 steps at every split and keep the weights of the epoch with the highest validation sequence accuracy (ties: lower validation loss), and report mean $\pm$ standard deviation over the seeds. Every wrong test answer gets one error type, checked in this order: malformed (not a number padded on the right), wrong sign, or off by 1, 2 to 9, or 10 or more from the true value $v$. We also split the test accuracy by operator, kind of answer and carry or borrow in the units column.
 
 \subsubsection{Task 2.2: Image-to-Text Model}
 \label{sec:experiments-task2-2}
@@ -429,10 +410,10 @@ leaves 12,800 queries for training. The split is the same as for the text-to-tex
 model. The CNN has two blocks of a $3\times 3$ convolution, a ReLU and
 $2\times 2$ max-pooling (16 and 32 channels), followed by a linear layer with 128
 outputs and a ReLU. The encoder and decoder LSTMs have hidden size 256, which
-gives 1.13M parameters. We train with Equation~\eqref{eq:i2t-loss}, using Adam
+gives 1.13M parameters. We train with the cross-entropy loss, using Adam
 \citep{kingma2015} with learning rate $10^{-3}$, batch size 64 and 50 epochs, keep
 the weights of the epoch with the lowest validation loss, and evaluate on the test
-set once. We report the character accuracy and the sequence accuracy. As a
+set once.  As a
 baseline, we train the text-to-text reference model (0.81M parameters) with exactly
 the same split and training procedure, and we analyze the test errors by operator,
 by answer type and by character.
@@ -452,7 +433,7 @@ $32 \times 14 \times 14$ (ReLU) and $1 \times 28 \times 28$ (sigmoid). The
 same image generator is used for all three answer positions. We train for 50
 epochs with the pixel-wise BCE loss, using Adam with learning rate $10^{-3}$
 and batch size 64, and keep the weights with the lowest mean absolute pixel
-error on the validation set (20\% of the training data).
+error on the validation set (20\% of the training data). The test set is the same 20\% of the queries as for the image-to-text model.
 
 To check whether the generated digits are correct, we use the convolutional
 network from Assignment~1, trained on the real answer images of the training
@@ -464,6 +445,7 @@ test images as an upper limit.
 
 \subsubsection{Task 2.4: Multi-Layer Architectures}
 \label{sec:experiments-task2-4}
+The two-layer encoder ($L=2$, \mbox{\texttt{num\_layers=2}}, 1.33M parameters) gets the same splits, seeds and training, so each pair of runs sees the same queries. As a control for size, a one-layer model with $H=330$ has as many parameters (1,333,543). A ridge regression from the context of the training queries to $a$, $b$ and $v$, scored by its coefficient of determination $R^2$ on the test queries, shows what the encoder stores; untrained networks of the same seeds are the reference.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Results}\label{sec:results}
@@ -473,18 +455,16 @@ test images as an upper limit.
 \subsubsection{Task 1.1: Convolutional Autoencoder}
 \label{sec:results-task1-1}
 
-The CAE reaches a validation BCE of 0.5278 per pixel value and an MSE of
-0.01487 (Table~\ref{tab:cae-vae}); the training BCE ends at 0.5281, almost
+The CAE reaches a validation BCE of 0.5269 per pixel value and an MSE of
+0.01453 (Table~\ref{tab:cae-vae}); the training BCE ends at 0.5284, almost
 identical to the validation value. Figure~\ref{fig:reconstructions} shows that
 the reconstructions keep the colors, the position and the rough outline of the
-flower, for example for the orange flower and the white flower with the yellow
-center. Fine structure is lost: petal edges, the spikes of the thistle and the
-leaves in the background become smooth patches, and images with several small
-objects (columns 4 and 6) are reduced to a few blurred color regions.
+flower. Fine structure is lost: petal edges, the spikes of the thistle and the
+leaves in the background become smooth patches.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{reconstructions_cae_vae_z128.png}
+\includegraphics[width=\columnwidth]{Figures/reconstructions_cae_vae_z128.png}
 \caption{Eight validation images (top row) and their reconstructions by the CAE
 (middle row) and the VAE with $\beta=1$ (bottom row), both with $d=128$. The VAE
 decodes $\mu$.}
@@ -496,15 +476,13 @@ decodes $\mu$.}
 
 
 During training, the reconstruction term of the VAE decreases and the KL term
-rises from a small value to about 110 per image, where it stays roughly constant.
-With $\beta=1$, the BCE is 0.5307 per pixel value, slightly higher than that of
-the CAE (0.5278), and the MSE is 0.01471, slightly lower (0.01487;
+rises from a small value to about 115 per image, where it stays roughly constant.
+With $\beta=1$, the BCE is 0.5297 per pixel value, slightly higher than that of
+the CAE (0.5269), and the MSE is 0.01439, slightly lower (0.01453;
 Table~\ref{tab:cae-vae}). A separate training run of the same model, which we use
 for the reconstruction and interpolation figures, gives a BCE of 0.5311 and a KL
-term of 113.6. Figure~\ref{fig:reconstructions} shows reconstructions that are very
-similar to those of the CAE, but slightly smoother and paler. When $\beta$
-increases from 0.1 to 4, the KL term falls from 312 to 44 per image, while the BCE
-rises from 0.5244 to 0.5444 and the MSE from 0.01346 to 0.01850. In all runs, all
+term of 116.4. Figure~\ref{fig:reconstructions} shows reconstructions that are very
+similar to those of the CAE, but slightly smoother and paler.  In all runs, all
 128 latent dimensions have an average KL above 0.01 nats.
 
 \begin{table}[th]
@@ -518,13 +496,13 @@ VAE BCE uses a sampled $z$; VAE MSE decodes $\mu$.}
 \toprule
 Model & BCE & KL & MSE ($\times 10^{-2}$) \\
 \midrule
-CAE & .5278 & -- & 1.487 \\
+CAE & .5269 & -- & 1.453 \\
 \midrule
-VAE $\beta{=}0.1$ & .5244 & 311.6 & 1.346 \\
-\phantom{VAE} $\beta{=}0.5$ & .5271 & 168.6 & 1.374 \\
-\phantom{VAE} $\beta{=}1$   & .5307 & 111.0 & 1.471 \\
-\phantom{VAE} $\beta{=}2$   & .5361 &  74.4 & 1.638 \\
-\phantom{VAE} $\beta{=}4$   & .5444 &  43.6 & 1.850 \\
+VAE $\beta{=}0.1$ & .5221 & 312.3 & 1.252 \\
+\phantom{VAE} $\beta{=}0.5$ & .5268 & 171.3 & 1.362 \\
+\phantom{VAE} $\beta{=}1$   & .5297 & 116.1 & 1.439 \\
+\phantom{VAE} $\beta{=}2$   & .5361 &  72.9 & 1.618 \\
+\phantom{VAE} $\beta{=}4$   & .5437 & 45.4 & 1.862 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -533,28 +511,20 @@ VAE $\beta{=}0.1$ & .5244 & 311.6 & 1.346 \\
 \subsubsection{Task 1.3: Generative Adversarial Network}
 \label{sec:results-task1-3}
 With the course models (run 0), the generator did not learn any structure: in
-every epoch, all samples were nearly uniform images of a single color (e.g.\
-entirely pink or black), identical across different $z$, with a regular dot
-pattern caused by the $3 \times 3$, stride-2 transposed convolutions. The
-color changed from epoch to epoch instead of improving, and by epoch 64 the
-samples had fully collapsed.
+every epoch, all samples were nearly uniform images (gray in epoch 1, green in epoch 2 and dark red from epoch 3 on), identical across different $z$, with a regular grid
+pattern caused by the $3 \times 3$, stride-2 transposed convolutions. From epoch 4 on, the discriminator gave about 1.000 to real and generated images alike, so its loss stayed at the clipped maximum of 100 and the generator loss at 0.
 
 In run 1, we replaced the course generator, which starts with a linear layer,
 with a DCGAN-style
-generator~\citep{radford2016unsupervisedrepresentationlearningdeep} with
-$4 \times 4$ kernels, shrinking channels and batch normalization after every
-layer except the output layer, and we added batch normalization after every
+generator~\citep{radford2016}, and we added batch normalization after every
 layer of the discriminator. The model learned for a while: color blobs
-appeared around epoch 31, and petals and flower centers around epoch 49.
-However, horizontal stripe patterns then appeared in the images (epoch 51),
-which led us to believe that the discriminator was too strong. These patterns
-disappeared again by epoch 55 without any intervention.
+appeared around epoch 5, and petals and flower centers around epoch 40.
+However, horizontal stripe and grid patterns kept appearing in some of the images (e.g.~epochs 52 and 60),
+which led us to believe that the discriminator was too strong. 
 
 In run 2, we therefore strengthened the generator by setting
 $\textit{filters} = 128$, and increased the latent dimension from 256 to 512.
-We also removed the batch normalization from the first layer of the
-discriminator, following the DCGAN
-guidelines~\citep{radford2016unsupervisedrepresentationlearningdeep}. The
+ The
 samples stayed blurry and patchy, however. In hindsight, we had overcorrected:
 with the same \textit{filters} value the generator grew to 19.4M parameters,
 while the discriminator kept only 0.45M and was now too weak.
@@ -562,19 +532,19 @@ while the discriminator kept only 0.45M and was now too weak.
 In run 3, we therefore replaced the discriminator with a DCGAN-style one that
 mirrors the generator, bringing it to 11.0M parameters. This run was trained
 for 100 epochs, and we selected the checkpoint of epoch 85 by visually
-comparing the generated samples across epochs. Figure~\ref{fig:gan-training} shows the training dynamics of the final run. In the first five epochs, the
-generator loss drops sharply from 13.8 to about 2.3, and the discriminator
-outputs move towards each other ($D(x) \approx 0.66$,
-$D(G(z)) \approx 0.34$): this is where the two networks are closest to
+comparing the generated samples across epochs. Figure~\ref{fig:gan-training} shows the training dynamics of the final run. In the first four epochs, the
+generator loss drops sharply from 13.4 to about 2.2, and the discriminator
+outputs move towards each other ($D(x) \approx 0.65$,
+$D(G(z)) \approx 0.35$): this is where the two networks are closest to
 balanced. Between epochs 5 and 30 the discriminator gradually gains the upper
 hand, and the generator loss rises to about 5--6. From epoch 30 onward the
 curves reach a plateau with large oscillations: $D(x)$ stays between about
-0.85 and 0.98 and $D(G(z))$ between about 0.02 and 0.17, with regular spikes in which $D(G(z))$ rises and $D(x)$ drops at the same time. The curves never approach the theoretical equilibrium of $D = 0.5$. Nevertheless, the training did not collapse, and the generated samples kept improving visually until about epoch 85, with epochs 90 to 95 of similar quality (Figure~\ref{fig:gan-samples}).
+0.79 and 0.98 and $D(G(z))$ between about 0.02 and 0.21, with regular spikes in which $D(G(z))$ rises and $D(x)$ drops at the same time. The curves never approach the theoretical equilibrium of $D = 0.5$. Nevertheless, the training did not collapse, and the generated samples kept improving visually until about epoch 85, with epochs 90 to 95 of similar quality (Figure~\ref{fig:gan-samples}).
 
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{output.png}
+\includegraphics[width=\columnwidth]{Figures/gan_training.png}
 \caption{Training dynamics of the final GAN (run 3): per-epoch mean losses
 (left) and mean discriminator outputs on real and generated images (right).
 The dashed line marks the theoretical equilibrium $D = 0.5$.}
@@ -586,15 +556,14 @@ The dashed line marks the theoretical equilibrium $D = 0.5$.}
 \subsubsection{Task 1.4: Latent Space Exploration}
 \label{sec:results-task1-4}
 \paragraph{GAN.}
-Figure~\ref{fig:gan-samples} shows 32 random samples from the generator of
+Figure~\ref{fig:gan-samples} shows 64 random samples from the generator of
 epoch 85. The samples are clearly recognizable as flowers and are very
-diverse: they cover many colors (red, yellow, pink, white, purple and blue),
+diverse: they cover many colors,
 different petal shapes, and both green and dark backgrounds. No two samples
 look alike, so there is no sign of mode collapse. A few samples are
 convincing, such as the yellow sunflower-like flowers in the bottom two rows,
 but most lack a coherent structure on closer inspection: the petals are
-smeared or distorted, fine details such as stamens are missing, and some
-samples consist mainly of messy textures without a clear flower.
+smeared or distorted.
 
 Figure~\ref{fig:gan-interpolation} shows the linear interpolations. In all
 four rows, each image differs only slightly from its neighbors, and there are
@@ -606,7 +575,7 @@ detailed than the endpoints.
 
 \begin{figure}[bth]
 \centering
-\includegraphics[width=\columnwidth]{gan_samples.png}
+\includegraphics[width=0.6\columnwidth]{gan_samples.png}
 \caption{64 random samples of the GAN (run 3, epoch 85),
 $z \sim \mathcal{N}(0, I)$.}
 \label{fig:gan-samples}
@@ -623,7 +592,7 @@ epoch 85). Each row interpolates between a random pair $(z_1, z_2)$.}
 \paragraph{VAE.}
 Figure~\ref{fig:vae-samples} shows samples from the prior, decoded from the same
 eight latent vectors for each value of $\beta$. The samples are new images with
-flower colors (pink, red, orange, yellow, white and purple) on green or dark
+flower colors on green or dark
 backgrounds, and they differ in color and layout. None is a convincing flower:
 they are smooth blobs without petal edges or stamens, and many are blends of
 several color regions. For $\beta=0.1$, the samples are cluttered patchworks of
@@ -631,21 +600,18 @@ many small, saturated color regions without a dominant flower. As $\beta$
 increases, these regions merge into larger and simpler shapes, and for
 $\beta\geq 2$ many samples show a single flower-like shape in warm colors. At
 $\beta=4$ the samples are the smoothest, but also the blurriest and lowest in
-contrast, and some are almost featureless. We judged this by eye.
+contrast, and some are almost featureless. 
 
 Figure~\ref{fig:vae-interpolation} shows the linear interpolations for $\beta=1$.
 In all three rows, the images change gradually from one end to the other, there
 are no sudden jumps, and no intermediate image looks like noise. The change is
-mostly a gradual fading and strengthening of color regions: in row 1, the green
-background turns gray and the pink becomes more saturated; in row 2, a pink-red
-region fades while an orange one grows and small light-pink blobs appear; in row
-3, an orange-white shape is replaced by a pink flower. The intermediate images are
-somewhat paler and have less contrast than the end points, most clearly in row 3
+mostly a gradual fading and strengthening of color regions. The intermediate images are
+somewhat paler and have less contrast than the end points, most clearly in row 2
 around $\alpha\approx 0.4$--$0.6$.
 
 \begin{figure}[th]
 \centering
-\includegraphics[width=\columnwidth]{vae_beta_sweep_samples_z128.png}
+\includegraphics[width=0.7\columnwidth]{Figures/vae_beta_sweep_samples_z128.png}
 \caption{Samples of VAEs trained with different $\beta$ ($d=128$), decoded from
 the same eight latent vectors $z\sim\mathcal{N}(0,I)$ (columns). Top to bottom:
 $\beta=0.1,\,0.5,\,1,\,2,\,4$.}
@@ -654,7 +620,7 @@ $\beta=0.1,\,0.5,\,1,\,2,\,4$.}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{vae_interpolation_z128_beta1.0.png}
+\includegraphics[width=\columnwidth]{Figures/vae_interpolation_z128_beta1.0.png}
 \caption{Linear interpolation in the latent space of the VAE ($\beta=1$,
 $d=128$). Each row interpolates between a random pair $(z_1,z_2)$, from
 $\alpha=0$ (left) to $\alpha=1$ (right).}
@@ -667,25 +633,47 @@ $\alpha=0$ (left) to $\alpha=1$ (right).}
 
 \subsubsection{Task 2.1: Generalization vs.\ Memorization}
 \label{sec:results-task2-1}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{Figures/failure_profile.png}
+\caption{Failure profile on the test queries, three seeds pooled. Left: sequence error against the true answer $v$ (bins of 10) per training share; solid: one layer, dashed: two layers, dotted: one layer with $H=330$. Right: share of the test queries per error type.}
+\label{fig:failures}
+\end{figure*}
+\begin{table}[th]
+\caption{Accuracy (\%) of Text2TextRNN, mean $\pm$ standard deviation over three seeds. Train: training share; seq., char.: sequence and character accuracy; test: unseen queries.}
+\label{tab:splits}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Train & Encoder & Train seq. & Test char. & Test seq. \\
+\midrule
+50\% & 1 layer & 99.7$\pm$0.1 & 98.8$\pm$0.2 & 96.5$\pm$0.6 \\
+ & 2 layers & 100.0$\pm$0.0 & 99.5$\pm$0.0 & 98.7$\pm$0.1 \\
+\midrule
+25\% & 1 layer & 99.9$\pm$0.1 & 95.6$\pm$0.7 & 87.8$\pm$1.6 \\
+ & 2 layers & 100.0$\pm$0.0 & 97.8$\pm$0.3 & 93.9$\pm$0.9 \\
+\midrule
+10\% & 1 layer & 100.0$\pm$0.0 & 70.8$\pm$1.7 & 27.8$\pm$3.7 \\
+ & 2 layers & 100.0$\pm$0.0 & 72.9$\pm$0.5 & 30.8$\pm$1.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+At every split the one-layer model answers almost all of its training queries correctly, but its test sequence accuracy falls from 96.5\% with 50\% of the queries to 27.8\% with 10\% (Table~\ref{tab:splits}). With 10\% the training loss falls to about $10^{-3}$, while the validation loss rises after about 3,100 to 3,400 steps. Off-by-1 answers are the largest error type at every split (1.65, 7.40 and 37.62\% of the test queries), while malformed answers and wrong signs together stay below 1.3\% (Figure~\ref{fig:failures}). The error peaks for answers between 0 and 9 (23.9 and 50.4\% with 50 and 25\%, against 4.0 and 11.4\% for answers from 20 to 89).Subtraction is harder than addition (82.6 against 93.0\% with 25\%), while carries and borrows make no difference (88.4 against 87.3\%).
 
 \subsubsection{Task 2.2: Image-to-Text Model}
 \label{sec:results-task2-2}
 
 Table~\ref{tab:i2t-test} compares the two models on the test set. The image model
-reaches a character accuracy of 93.3\% and a sequence accuracy of 82.7\%, the text
-model 99.5\% and 98.6\%. For the image model, the accuracies of the three answer
-positions are 92.9\%, 90.9\% and 96.0\%. The sequence accuracy of both models stays
-low for several epochs (below 10\% until epoch 15 for the image model, below 16\%
-for the text model) and then rises quickly: for the image model from 14\% at epoch
-16 to 67\% at epoch 22, for the text model from 16\% at epoch 15 to 87\% at epoch
-30. The training loss of the image model ends at 0.06 and its validation loss stays
-between 0.33 and 0.45 after epoch 30; for the text model, the two losses are close
-(0.06 and 0.04 at epoch 50). The sequence accuracy of the image model is 81.9\% for
-additions and 83.3\% for subtractions, and 86.5\%, 79.8\% and 84.5\% for negative,
+reaches a character accuracy of 94.0\% and a sequence accuracy of 84.9\%, the text
+model 99.2\% and 97.5\%.   The training loss of the image model ends at 0.03 and its validation loss stays
+between 0.31 and 0.41 after epoch 30; for the text model, the two losses are close
+(0.03 and 0.04 at epoch 50). The sequence accuracy of the image model is 86.4\% for
+additions and 83.4\% for subtractions, and 85.3\%, 83.4\% and 87.6\% for negative,
 one- or two-digit and three-digit answers; for the text model, it is between
-97.6\% and 100\% in all groups. The eight most frequent character errors of the
-image model are all between consecutive digits (for example 1 predicted as 2, and 2
-as 3) and make up about 40\% of its errors; the errors of the text model show the
+95.4\% and 99.9\% in all groups. The eight most frequent character errors of the
+image model are all between consecutive digits (for example 4 predicted as 3, and 2 as 1) and make up about 40\% of its errors; the errors of the text model show the
 same pattern.
 
 \begin{table}[th]
@@ -698,8 +686,8 @@ split and training procedure.}
 \toprule
 Model & Parameters & Char.\ acc. & Seq.\ acc. \\
 \midrule
-Image-to-text & 1.13M & 93.3\% & 82.7\% \\
-Text-to-text & 0.81M & 99.5\% & 98.6\% \\
+Image-to-text & 1.13M & 94.0\% & 84.9\% \\
+Text-to-text & 0.81M & 99.2\% & 97.5\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -709,12 +697,12 @@ Text-to-text & 0.81M & 99.5\% & 98.6\% \\
 \label{sec:results-task2-3}
 On the test set, the model reaches a BCE loss of 0.158 and a mean absolute
 pixel error of 0.086. The training and validation errors stayed very close
-throughout training (in the last epoch, a pixel error of 0.086 on the
-training set and 0.088 on the validation set), so the model does not overfit;
-the lowest validation error, 0.086, was reached in epoch 47.
+throughout training (in the last epoch, a pixel error of 0.088 on the
+training set and 0.088 on the validation set), and
+the lowest validation error, 0.087, was reached in epoch 47.
 Table~\ref{tab:tti-accuracy} shows how well the reader can read the generated
-answers. It reads 98.2\% of the generated answer positions and 94.8\% of the
-complete answers correctly, against 99.2\% and 97.5\% on the real test
+answers. It reads 97.9\% of the generated answer positions and 94.0\% of the
+complete answers correctly, against 99.4\% and 98.3\% on the real test
 images.
 
 \begin{table}[th]
@@ -728,8 +716,8 @@ positions correct.}
 \toprule
 Images & Digit acc. & Sequence acc. \\
 \midrule
-Real (upper limit) & 99.2\% & 97.5\% \\
-Generated & 98.2\% & 94.8\% \\
+Real (upper limit) & 99.4\% & 98.3\% \\
+Generated & 97.9\% & 94.0\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -743,13 +731,14 @@ uniform, without the stroke details of real handwriting.
 
 \begin{figure}[th]
 \centering
-\includegraphics[width=0.8\columnwidth]{tti_examples.png}
+\includegraphics[width=0.5\columnwidth]{Figures/tti_examples.png}
 \caption{Generated (left) and real (right) answer images for five test
 queries, with the answer read by the reader network.}
 \label{fig:tti-examples}
 \end{figure}
 \subsubsection{Task 2.4: Multi-Layer Architectures}
 \label{sec:results-task2-4}
+Two layers raise the test sequence accuracy for every seed with 50\% (+1.6 to +2.9 points) and 25\% of the queries (+5.4 to +7.2 points), and by +6.5, 0.0 and +2.4 points with 10\% (Table~\ref{tab:splits}). The one-layer model with $H=330$ gains at most 1.4 points per seed with 50 and 25\% (97.0 and 88.6\%) and reaches 25.7\% with 10\%. With two layers, off-by-1 answers fall from 1.65 to 0.84\% (50\%) and from 7.40 to 3.88\% (25\%) of the test queries, and the error for answers between 0 and 9 from 23.9 to 7.2\% and from 50.4 to 22.8\% (Figure~\ref{fig:failures}); subtraction rises from 82.6 to 92.0\% (25\%). A linear probe reads $a$, $b$ and $v$ from all trained contexts with $R^2$ from 0.945 to 0.998, against 0.04 to 0.62 untrained; two layers hold $v$ slightly better and the operands slightly worse.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Discussion}\label{sec:discussion}
@@ -789,7 +778,7 @@ Interpolation & Not examined & Smooth color fade; pale midpoints & Smooth color/
 The CAE compresses an image into a code and reconstructs it, but nothing makes a
 random code decodable, so it cannot generate new images. The VAE gives each image a
 Gaussian region in the latent space and pulls these regions towards
-$\mathcal{N}(0,I)$, which is why decoding a random $z$ gives an image.
+$\mathcal{N}(0,I)$, which is why decoding a random $z$ gives an image. The GAN has no encoder: its generator learns to map $\mathcal{N}(0,I)$ to images only through the feedback of the discriminator, so it samples by construction but cannot reconstruct an image.
 % GAN and comparison: Ali / Xerxes
 
 \paragraph{Loss functions.}
@@ -797,9 +786,7 @@ The CAE minimizes the reconstruction BCE only, the VAE adds the weighted KL term
 Both compare the output with one specific image pixel by pixel, so the loss is lowest
 for a smooth average of the images that fit a code
 (Section~\ref{sec:theory-task2-3}), which matches the blurry reconstructions and
-samples we see. In the VAE, $\beta$ sets the balance: from $\beta=0.1$ to $4$ the KL
-term falls from 312 to 44 per image while the BCE rises from 0.5244 to 0.5444 per
-pixel value. The adversarial loss of the GAN does not compare with a specific image,
+samples we see. In the VAE, $\beta$ sets the balance between the two terms (Table~\ref{tab:cae-vae}). The adversarial loss of the GAN does not compare with a specific image,
 which fits its more detailed, though distorted, samples.
 
 \paragraph{Training stability.}
@@ -807,22 +794,19 @@ The CAE and the VAE trained without difficulty: smooth loss curves, validation l
 equal to the training loss, and stable runs for all five values of $\beta$. No latent
 dimension was ignored, as all 128 have an average KL above 0.01 nats. They optimize
 one loss against fixed targets, unlike the GAN, whose two networks must stay balanced
-(Section~\ref{sec:theory-task1-3}).
+(Section~\ref{sec:theory-task1-3}). The GAN needed four runs before mirrored DCGAN networks trained stably (Section~\ref{sec:results-task1-3}).
 
 \paragraph{Sample quality.}
-The CAE has no samples, only blurry reconstructions that keep colors and rough
-shapes. The VAE samples are diverse but blurry blobs, not convincing flowers.
-Within the VAE, $\beta$ trades detail against coherence: at $\beta=0.1$ the samples
-are cluttered, at $\beta=4$ they are smooth and often featureless. We judged this by
-eye, as we have no quantitative measure.
+ The VAE samples are diverse but blurry blobs, not convincing flowers. The GAN samples are sharper and more varied in shape, but often distorted.
+ 
 
 \paragraph{Latent space.}
-We did not examine the latent space of the CAE, as it has no prior to sample from.
+
 In the VAE, interpolations change gradually without jumps, which is consistent with
 a continuous latent space; the intermediate images are somewhat paler. A possible
 explanation for the cluttered samples at small $\beta$ is that a weak KL term leaves
 regions of the prior that no encoded image occupies, so that random samples fall into
-regions the decoder has not learned well; we did not test this.
+regions the decoder has not learned well; we did not test this. The GAN interpolations also change gradually, in shape as well as color; one path passes through messy textures, possibly a hole in the latent space.
 
 
 
@@ -831,12 +815,13 @@ regions the decoder has not learned well; we did not test this.
 
 \subsubsection{Task 2.1: Generalization vs.\ Memorization}
 \label{sec:discussion-task2-1}
+The gap between training and test accuracy shows that the model generalizes with 50\% of the queries, partly with 25\%, and mostly memorizes with 10\%. Most wrong answers keep the format and the sign and are off by one, so the exact digits are learned last. The errors follow the value of the answer, not the digits of the operands: carries cost nothing, while answers between 0 and 9 fail most, because there the sign and the length of the answer hinge on a small difference between $a$ and $b$, and the length must be settled before the first digit is written. The model therefore does not add column by column as a person would.
 
 \subsubsection{Task 2.2: Image-to-Text Model}
 \label{sec:discussion-task2-2}
 
 The image-to-text model learns the task, but it is much less accurate than the
-text-to-text model (82.7\% against 98.6\% sequence accuracy). The two models have
+text-to-text model (84.9\% against 97.5\% sequence accuracy). The two models have
 the same decoder and similar sizes, so the difference comes from the input: the text
 model receives the characters exactly, while the CNN first has to read handwritten
 digits, without any digit labels, only from the error on the answer. The validation
@@ -847,74 +832,47 @@ The errors do not look like confusions of similar-looking digits such as 4 and 9
 seem to come from imprecise arithmetic more than from misreading, and the image
 model makes many more of them. An error can come from reading an operand wrongly or
 from computing the answer wrongly. Since the model is trained end to end and never
-outputs the digits it reads, our evaluation cannot tell which. No group of queries
-stands out for the image model, which is similarly weaker for both operators and
-for all types of answers, so the loss of precision appears to be general and not
-tied to one case such as negative or three-digit results. A reader pre-trained on
-labeled digits, as used for the text-to-image model, would be needed to separate
-reading from computing.
+outputs the digits it reads, our evaluation cannot tell which.  
 
-The comparison has limits. Each model was trained with one seed, so small
-differences are not meaningful. The image model has more parameters because of the
-CNN. The MNIST images are drawn at random for every query, so the same image can
-occur in training and test queries, which can make the test accuracy of the image
-model look better than it is.
 
 \subsubsection{Task 2.3: Text-to-Image Model}
 \label{sec:discussion-task2-3}
-The text-to-image model solves the task well. With a sequence accuracy of
-94.8\% against an upper limit of 97.5\%, the generated answers are almost as
+The text-to-image model solves the task well and does not overfit, as its training and validation errors stay close. With a sequence accuracy of
+94.0\% against an upper limit of 98.3\%, the generated answers are almost as
 readable as real MNIST images, which shows that the model has learned the
 arithmetic itself, including carries, negative results and three-digit
 answers, and not only how to draw digits.
 
 The blurriness of the generated digits follows from the training objective
-(Section~\ref{sec:theory-task2-3}). The handwriting style of a target image is
-chosen at random and cannot be predicted from the query, so the pixel-wise
-BCE loss is lowest for an average of all possible styles of a digit. This also
+(Section~\ref{sec:theory-task2-3}).  This also
 explains why the test loss stays well above zero: the part of the error that
-comes from the random style cannot be learned. The model therefore produces
-one smooth ``typical'' version of each digit and cannot generate varied
-handwriting. A model with a random input, such as a conditional VAE or GAN,
-would be needed for that.
+comes from the random style cannot be learned.  
 
-Sometimes the generated answer is wrong, and these errors are interesting:
-in the cases we inspected, they mostly occur between digits that look
-similar, such as 3 and 8 or 4 and 9, which are also the digits that the
-reader confuses on real images. Because the model draws a smooth average of
-each digit, the small strokes that separate such digits (for example the
-open or closed top of a 4 and a 9) are less pronounced, so the generated
-digit can end up between the two. This makes it hard to tell where an error
-comes from: the model may have computed the wrong result, it may have
-computed the right result but learned a poor image representation of the
-digit, or the reader may have misread an ambiguous image. Since the model
-only outputs images, our evaluation cannot separate these three causes.
 
-The evaluation has some limitations. The reader is itself not perfect (97.5\%
-sequence accuracy on real images), and it was trained on real images only, so
-it may misread some blurry generated digits, or accept some unclear ones. The
-digit accuracy also counts the blank positions, which are easy to generate,
-and is therefore higher than the accuracy on the actual digits; the sequence
-accuracy is the more reliable measure. Finally, the answer images of both the
-training and the test set are drawn from the MNIST training set without a
-fixed seed, so the test set can contain MNIST images that were also seen
-during training, and the exact images change every time the data is
-generated.
+
 \subsubsection{Task 2.4: Multi-Layer Architectures}
 \label{sec:discussion-task2-4}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Conclusion}\label{sec:conclusion}
+Depth helps most with 25\%, where the one-layer model is between memorizing and generalizing, and it shrinks the existing failure modes without adding new ones. As the equally large one-layer model gains little, the gain comes from depth, not from size. All trained encoders store the answer almost linearly, so the small $R^2$ differences cannot explain the accuracy gains; what else the second layer adds we did not test. With 10\% the number of examples, not the architecture, limits every encoder.
 
 \subsection{Limitations}
 \label{sec:limitations}
+\paragraph{Task 1.} Every model was trained with one seed, and sample quality and the GAN checkpoint were judged by eye.
+
+\paragraph{Task 2.} The image-to-text comparison has limits. Each model was trained with one seed, so small differences are not meaningful. The image model has more parameters because of the CNN. The evaluation of the text-to-image model has some limitations. The reader is itself not perfect (98.3\% sequence accuracy on real images), and it was trained on real images only, so it may misread some blurry generated digits, or accept some unclear ones. The digit accuracy also counts the blank positions, which are easy to generate, and is therefore higher than the accuracy on the actual digits; the sequence accuracy is the more reliable measure. In both models the MNIST images are drawn at random for every query, for the text-to-image model without a fixed seed, so a test query can show images that were also seen in training, which can make the test accuracies look better than they are. Tasks 2.1 and 2.4 use three seeds, one learning rate, one step budget and only two layers, so the gains of depth with 10\% are not conclusive.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}\label{sec:conclusion}
+Both the VAE and the GAN generate new flowers from $\mathcal{N}(0,I)$ and change smoothly along latent paths; the VAE samples stay blurry, the GAN samples are sharper but often distorted. The arithmetic models generalize only from enough queries and mostly miss by one; a second layer reduces these misses, images as input cost accuracy, and generated answer images are readable but averaged. The GAN took most of our effort: it trained stably only once its two networks were matched in capacity, which we found by changing one network at a time. Sorting the errors by type told us more than the accuracy alone. Fixing the evaluation before training (several seeds, a quality measure, separate test images) would have made our comparisons stronger.
+
 
 \subsection{Future Work}
 \label{sec:future-work}
+A quantitative measure of sample quality would replace the judgment by eye. A reader pre-trained on labeled digits would separate misreading from miscomputing in the image-to-text model. Test images from the MNIST test set would remove the overlap of training and test images. A model with a random input, such as a conditional VAE or GAN, could generate varied handwriting. More seeds and deeper encoders would show whether depth helps at 10\%.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Required by the course's report-writing guidelines.
 \section*{Contributions}
+\textbf{Ali Momen:} data pipeline analysis and Tasks 2.1 and 2.4 (code and experiments), merging of the notebooks. \textbf{Maria Garro:} CAE, VAE and $\beta$ sweep (Tasks 1.1, 1.2 and the VAE part of 1.4), image-to-text model (Task 2.2). \textbf{Khashayar Moghadamian:} GAN runs and GAN latent space (Tasks 1.3 and 1.4), text-to-image model (Task 2.3). [Report sections written by each member: to be filled in.]
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Software and Data (optional; text from the ICML 2026 example paper):
@@ -949,7 +907,6 @@ generated.
 % (\nocite{*} lists every entry of bibliography.bib; without any citation
 % BibTeX stops with "I found no \citation commands")
 %\nocite{*}
-\clearpage
 \bibliography{bibliography}
 \bibliographystyle{icml2026}
 
