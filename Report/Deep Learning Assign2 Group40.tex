@@ -351,7 +351,7 @@ Table~\ref{tab:gan-runs}.
 \begin{table*}[t]
 \caption{GAN configurations. $f$: the \textit{filters} parameter, $d$: latent
 dimension, BN: batch normalization, TConv: transposed convolution. All runs use
-the training setup of Section~\ref{sec:experiments-task1-3}.}
+the training setup of Section~\ref{sec:experiments-task1-3}. Only run 3, whose discriminator mirrors the generator, trained stably.}
 \label{tab:gan-runs}
 \centering
 \scriptsize
@@ -474,7 +474,7 @@ leaves in the background become smooth patches.
 \includegraphics[width=\columnwidth]{Figures/reconstructions_cae_vae_z128.png}
 \caption{Eight validation images (top row) and their reconstructions by the CAE
 (middle row) and the VAE with $\beta=1$ (bottom row), both with $d=128$. The VAE
-decodes $\mu$.}
+decodes $\mu$. Both keep colors and layout but lose fine detail.}
 \label{fig:reconstructions}
 \end{figure}
 
@@ -494,7 +494,7 @@ similar to those of the CAE, but slightly smoother and paler.  In all runs, all
 
 \begin{table}[th]
 \caption{Validation results ($d=128$). BCE and MSE per pixel, KL per image.
-VAE BCE uses a sampled $z$; VAE MSE decodes $\mu$.}
+VAE BCE uses a sampled $z$; VAE MSE decodes $\mu$. A larger $\beta$ gives a smaller KL term and a higher BCE.}
 \label{tab:cae-vae}
 \centering
 \scriptsize
@@ -554,7 +554,7 @@ curves reach a plateau with large oscillations: $D(x)$ stays between about
 \includegraphics[width=\columnwidth]{Figures/gan_training.png}
 \caption{Training dynamics of the final GAN (run 3): per-epoch mean losses
 (left) and mean discriminator outputs $D(x)$ on real and $D(G(z))$ on generated images (right).
-The dashed line marks the theoretical equilibrium $D = 0.5$.}
+The dashed line marks the theoretical equilibrium $D = 0.5$. From epoch 30 on, $D$ stays ahead, but training does not collapse.}
 \label{fig:gan-training}
 \end{figure}
 
@@ -584,14 +584,14 @@ detailed than the endpoints.
 \centering
 \includegraphics[width=0.6\columnwidth]{Figures/gan_samples.png}
 \caption{64 random samples of the GAN (run 3, epoch 85),
-$z \sim \mathcal{N}(0, I)$.}
+$z \sim \mathcal{N}(0, I)$. They are diverse, without mode collapse, but their petals are often distorted.}
 \label{fig:gan-samples}
 \end{figure}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{Figures/gan_interpolation.png}
 \caption{Linear interpolation in the latent space of the GAN (run 3,
-epoch 85). Each row interpolates between a random pair $(z_1, z_2)$.}
+epoch 85). Each row interpolates between a random pair $(z_1, z_2)$. The images change gradually, with less detailed midpoints.}
 \label{fig:gan-interpolation}
 \end{figure}
 
@@ -621,7 +621,7 @@ around $\alpha\approx 0.4$--$0.6$.
 \includegraphics[width=0.8\columnwidth]{Figures/vae_beta_sweep_samples_z128.png}
 \caption{Samples of VAEs trained with different $\beta$ ($d=128$), decoded from
 the same eight latent vectors $z\sim\mathcal{N}(0,I)$ (columns). Top to bottom:
-$\beta=0.1,\,0.5,\,1,\,2,\,4$.}
+$\beta=0.1,\,0.5,\,1,\,2,\,4$. Larger $\beta$ gives simpler, blurrier samples.}
 \label{fig:vae-samples}
 \end{figure}
 
@@ -630,7 +630,7 @@ $\beta=0.1,\,0.5,\,1,\,2,\,4$.}
 \includegraphics[width=\columnwidth]{Figures/vae_interpolation_z128_beta1.0.png}
 \caption{Linear interpolation in the latent space of the VAE ($\beta=1$,
 $d=128$). Each row interpolates between a random pair $(z_1,z_2)$, from
-$\alpha=0$ (left) to $\alpha=1$ (right).}
+$\alpha=0$ (left) to $\alpha=1$ (right). Colors fade gradually, with paler midpoints.}
 \label{fig:vae-interpolation}
 \end{figure}
 
@@ -643,11 +643,11 @@ $\alpha=0$ (left) to $\alpha=1$ (right).}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{Figures/failure_profile.png}
-\caption{Failure profile on the test queries, three seeds pooled. Left: sequence error against the true answer $v$ (bins of 10) per training share; solid: one layer, dashed: two layers, dotted: one layer with $H=330$. Right: share of the test queries per error type.}
+\caption{Failure profile on the test queries, three seeds pooled. Left: sequence error against the true answer $v$ (bins of 10) per training share; solid: one layer, dashed: two layers, dotted: one layer with $H=330$. Right: share of the test queries per error type. Errors peak for answers from 0 to 9, and off-by-1 is the largest error type at every share.}
 \label{fig:failures}
 \end{figure*}
 \begin{table}[th]
-\caption{Accuracy (\%) of Text2TextRNN, mean $\pm$ standard deviation over three seeds. Train: training share; $L$, $H$: encoder layers and hidden size ($L{=}1$, $H{=}330$ has about as many parameters as $L{=}2$, $H{=}256$); seq., char.: sequence and character accuracy; test: unseen queries.}
+\caption{Accuracy (\%) of Text2TextRNN, mean $\pm$ standard deviation over three seeds. Train: training share; $L$, $H$: encoder layers and hidden size ($L{=}1$, $H{=}330$ has about as many parameters as $L{=}2$, $H{=}256$); seq., char.: sequence and character accuracy; test: unseen queries. Test accuracy falls with the training share, while almost all training queries are answered correctly.}
 \label{tab:splits}
 \centering
 \footnotesize
@@ -688,7 +688,7 @@ same pattern.
 
 \begin{table}[th]
 \caption{Test results of the image-to-text and the text-to-text model with the same
-split and training procedure. Seed 0; last column: seq.~acc., mean $\pm$ standard deviation over seeds 0, 1 and 2.}
+split and training procedure. Seed 0; last column: seq.~acc., mean $\pm$ standard deviation over seeds 0, 1 and 2. Image inputs cost about 16 points of sequence accuracy.}
 \label{tab:i2t-test}
 \centering
 \footnotesize
@@ -719,7 +719,7 @@ images.
 \begin{table}[th]
 \caption{Accuracy of the reader network on the test set. Digit accuracy:
 answer positions read correctly; sequence accuracy: answers with all three
-positions correct.}
+positions correct. Generated answers are read almost as well as real ones.}
 \label{tab:tti-accuracy}
 \centering
 \footnotesize
@@ -744,7 +744,7 @@ uniform, without the stroke details of real handwriting.
 \centering
 \includegraphics[width=\columnwidth]{Figures/tti_examples.png}
 \caption{Generated (left) and real (right) answer images for five test
-queries, with the answer read by the reader network.}
+queries, with the answer read by the reader network. All five are read correctly, but the generated digits are blurrier.}
 \label{fig:tti-examples}
 \end{figure}
 \subsubsection{Task 2.4: Multi-Layer Architectures}
@@ -763,7 +763,7 @@ Two layers raise the test sequence accuracy for every seed with 50\% (+1.6 to +2
 \begin{table*}[t]
 \caption{CAE \citep{masci2011}, VAE \citep{kingma2014} and GAN
 \citep{goodfellow2014generativeadversarialnetworks} compared. Upper block: by
-definition; lower block: from our runs (Section~\ref{sec:results-task1}).}
+definition; lower block: from our runs (Section~\ref{sec:results-task1}). Only the VAE and the GAN can sample; the GAN's samples are sharper, but it was harder to train.}
 \label{tab:gen-comparison}
 \centering
 \scriptsize
