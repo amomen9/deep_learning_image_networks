@@ -1421,23 +1421,25 @@ shutil.copy(os.path.join(run3_dir, "losses.csv"), "gan_run3_losses.csv")
 hist = pd.read_csv("gan_run3_losses.csv")
 # End: Run 3 log
 
-# Begin: Report size: one report column wide (3.25 in) at 300 dpi, 6.5 to 8 pt fonts, short legend labels
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.25, 1.6), dpi=300)
+# Begin: Report figure: one report column wide (3.25 in) at 300 dpi, 7 to 8 pt fonts, legends above the panels so that they cover no curve, saved for the report
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.25, 1.7), dpi=300)
 ax1.plot(hist.epoch, hist.d_loss, label="D loss", linewidth=0.8)
 ax1.plot(hist.epoch, hist.g_loss, label="G loss", linewidth=0.8)
-ax1.set_xlabel("Epoch", fontsize=7); ax1.set_ylabel("BCE loss (epoch mean)", fontsize=7)
-ax1.set_title("GAN losses", fontsize=8); ax1.legend(fontsize=6.5, handlelength=1.2); ax1.grid(alpha=0.3)
+ax1.set_xlabel("Epoch", fontsize=8); ax1.set_ylabel("BCE loss", fontsize=8)
 
-ax2.plot(hist.epoch, hist.D_x, label="D(x), real", linewidth=0.8)
-ax2.plot(hist.epoch, hist.D_G_z, label="D(G(z)), generated", linewidth=0.8)
+ax2.plot(hist.epoch, hist.D_x, label="D(x)", linewidth=0.8)
+ax2.plot(hist.epoch, hist.D_G_z, label="D(G(z))", linewidth=0.8)
 ax2.axhline(0.5, color="grey", ls="--", lw=0.8)
-ax2.set_xlabel("Epoch", fontsize=7); ax2.set_ylabel("Mean D output", fontsize=7)
-ax2.set_ylim(0, 1); ax2.set_title("Discriminator outputs", fontsize=8)
-ax2.legend(fontsize=6.5, handlelength=1.2, loc="center right", framealpha=0.7); ax2.grid(alpha=0.3)
+ax2.set_xlabel("Epoch", fontsize=8); ax2.set_ylabel("Mean D output", fontsize=8)
+ax2.set_ylim(0, 1)
 for ax in (ax1, ax2):
-    ax.tick_params(labelsize=7)
-plt.tight_layout(w_pad=0.6); plt.show()
-# End: Report size
+    ax.legend(fontsize=7.5, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False,
+              handlelength=1.2, columnspacing=1.0, borderaxespad=0.2)
+    ax.tick_params(labelsize=7.5); ax.grid(alpha=0.3)
+plt.tight_layout(w_pad=0.8)
+plt.savefig("Report/Figures/gan_training.png", dpi=300, facecolor="white")
+plt.show()
+# End: Report figure
 
 
 # ---
