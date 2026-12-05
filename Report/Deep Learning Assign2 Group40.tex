@@ -53,6 +53,13 @@
 \usepackage{mathtools}
 \usepackage{amsthm}
 \usepackage{ dsfont }
+% Smaller gaps around floats, so that less of each column is left white
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\captionsetup{skip=4pt}
 
 
 
@@ -636,7 +643,7 @@ $\alpha=0$ (left) to $\alpha=1$ (right).}
 \label{sec:results-task2-1}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{Figures/failure_profile.png}
+\includegraphics[width=\textwidth]{Figures/failure_profile.png}
 \caption{Failure profile on the test queries, three seeds pooled. Left: sequence error against the true answer $v$ (bins of 10) per training share; solid: one layer, dashed: two layers, dotted: one layer with $H=330$. Right: share of the test queries per error type.}
 \label{fig:failures}
 \end{figure*}
@@ -733,7 +740,7 @@ uniform, without the stroke details of real handwriting.
 
 \begin{figure}[th]
 \centering
-\includegraphics[width=0.5\columnwidth]{Figures/tti_examples.png}
+\includegraphics[width=\columnwidth]{Figures/tti_examples.png}
 \caption{Generated (left) and real (right) answer images for five test
 queries, with the answer read by the reader network.}
 \label{fig:tti-examples}
