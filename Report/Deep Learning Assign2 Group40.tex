@@ -58,6 +58,7 @@
 
 
 
+
 % preamble.tex belongs to the one-column assignment (geometry, lmodern, its
 % own hyperref options) and breaks the ICML layout, so it is not loaded here.
 % \input{preamble}
@@ -407,7 +408,7 @@ We use the 20,000 queries and the MNIST images of the data pipeline described
 above, generated with a fixed seed. The test set is a random 20\% of the queries
 (4,000), and 20\% of the remaining queries (3,200) are used for validation, which
 leaves 12,800 queries for training. The split is the same as for the text-to-text
-model. The CNN has two blocks of a $3\times 3$ convolution, a ReLU and
+model, and the test queries get their images from the MNIST test set. The CNN has two blocks of a $3\times 3$ convolution, a ReLU and
 $2\times 2$ max-pooling (16 and 32 channels), followed by a linear layer with 128
 outputs and a ReLU. The encoder and decoder LSTMs have hidden size 256, which
 gives 1.13M parameters. We train with the cross-entropy loss, using Adam
@@ -416,7 +417,7 @@ the weights of the epoch with the lowest validation loss, and evaluate on the te
 set once.  As a
 baseline, we train the text-to-text reference model (0.81M parameters) with exactly
 the same split and training procedure, and we analyze the test errors by operator,
-by answer type and by character.
+by answer type and by character (seed 0). Both models are also trained with seeds 1 and 2.
 
 \subsubsection{Task 2.3: Text-to-Image Model}
 \label{sec:experiments-task2-3}
@@ -433,7 +434,7 @@ $32 \times 14 \times 14$ (ReLU) and $1 \times 28 \times 28$ (sigmoid). The
 same image generator is used for all three answer positions. We train for 50
 epochs with the pixel-wise BCE loss, using Adam with learning rate $10^{-3}$
 and batch size 64, and keep the weights with the lowest mean absolute pixel
-error on the validation set (20\% of the training data). The test set is the same 20\% of the queries as for the image-to-text model.
+error on the validation set (20\% of the training data). The test set is the same 20\% of the queries as for the image-to-text model, with answer images from the MNIST test set.
 
 To check whether the generated digits are correct, we use the convolutional
 network from Assignment~1, trained on the real answer images of the training
@@ -666,28 +667,29 @@ At every split the one-layer model answers almost all of its training queries co
 \label{sec:results-task2-2}
 
 Table~\ref{tab:i2t-test} compares the two models on the test set. The image model
-reaches a character accuracy of 94.0\% and a sequence accuracy of 84.9\%, the text
-model 99.2\% and 97.5\%.   The training loss of the image model ends at 0.03 and its validation loss stays
-between 0.31 and 0.41 after epoch 30; for the text model, the two losses are close
-(0.03 and 0.04 at epoch 50). The sequence accuracy of the image model is 86.4\% for
-additions and 83.4\% for subtractions, and 85.3\%, 83.4\% and 87.6\% for negative,
+reaches a character accuracy of 93.5\% and a sequence accuracy of 83.8\%, the text
+model 99.2\% and 97.5\%. With every seed the text model is ahead, by 13.8 to 19.1 points. The training loss of the image model ends at 0.02 and its validation loss stays
+between 0.30 and 0.45 after epoch 30; for the text model, the two losses are close
+(0.03 and 0.04 at epoch 50). The sequence accuracy of the image model is 83.6\% for
+additions and 83.9\% for subtractions, and 86.7\%, 82.4\% and 83.5\% for negative,
 one- or two-digit and three-digit answers; for the text model, it is between
 95.4\% and 99.9\% in all groups. The eight most frequent character errors of the
-image model are all between consecutive digits (for example 4 predicted as 3, and 2 as 1) and make up about 40\% of its errors; the errors of the text model show the
+image model are all between consecutive digits (for example 4 predicted as 5, and 1 as 2) and make up about 40\% of its errors; the errors of the text model show the
 same pattern.
 
 \begin{table}[th]
 \caption{Test results of the image-to-text and the text-to-text model with the same
-split and training procedure.}
+split and training procedure. Seed 0; last column: seq.~acc., mean $\pm$ standard deviation over seeds 0, 1 and 2.}
 \label{tab:i2t-test}
 \centering
 \footnotesize
-\begin{tabular}{@{}lccc@{}}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-Model & Parameters & Char.\ acc. & Seq.\ acc. \\
+Model & Parameters & Char.\ acc. & Seq.\ acc. & 3 seeds \\
 \midrule
-Image-to-text & 1.13M & 94.0\% & 84.9\% \\
-Text-to-text & 0.81M & 99.2\% & 97.5\% \\
+Image-to-text & 1.13M & 93.5\% & 83.8\% & 82.1$\pm$2.3\% \\
+Text-to-text & 0.81M & 99.2\% & 97.5\% & 98.0$\pm$0.5\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -697,12 +699,12 @@ Text-to-text & 0.81M & 99.2\% & 97.5\% \\
 \label{sec:results-task2-3}
 On the test set, the model reaches a BCE loss of 0.158 and a mean absolute
 pixel error of 0.086. The training and validation errors stayed very close
-throughout training (in the last epoch, a pixel error of 0.088 on the
+throughout training (in the last epoch, a pixel error of 0.087 on the
 training set and 0.088 on the validation set), and
 the lowest validation error, 0.087, was reached in epoch 47.
 Table~\ref{tab:tti-accuracy} shows how well the reader can read the generated
-answers. It reads 97.9\% of the generated answer positions and 94.0\% of the
-complete answers correctly, against 99.4\% and 98.3\% on the real test
+answers. It reads 97.9\% of the generated answer positions and 93.9\% of the
+complete answers correctly, against 99.1\% and 97.4\% on the real test
 images.
 
 \begin{table}[th]
@@ -716,8 +718,8 @@ positions correct.}
 \toprule
 Images & Digit acc. & Sequence acc. \\
 \midrule
-Real (upper limit) & 99.4\% & 98.3\% \\
-Generated & 97.9\% & 94.0\% \\
+Real (upper limit) & 99.1\% & 97.4\% \\
+Generated & 97.9\% & 93.9\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -821,7 +823,7 @@ The gap between training and test accuracy shows that the model generalizes with
 \label{sec:discussion-task2-2}
 
 The image-to-text model learns the task, but it is much less accurate than the
-text-to-text model (84.9\% against 97.5\% sequence accuracy). The two models have
+text-to-text model (82.1 against 98.0\% mean sequence accuracy over three seeds). The two models have
 the same decoder and similar sizes, so the difference comes from the input: the text
 model receives the characters exactly, while the CNN first has to read handwritten
 digits, without any digit labels, only from the error on the answer. The validation
@@ -838,7 +840,7 @@ outputs the digits it reads, our evaluation cannot tell which.
 \subsubsection{Task 2.3: Text-to-Image Model}
 \label{sec:discussion-task2-3}
 The text-to-image model solves the task well and does not overfit, as its training and validation errors stay close. With a sequence accuracy of
-94.0\% against an upper limit of 98.3\%, the generated answers are almost as
+93.9\% against an upper limit of 97.4\%, the generated answers are almost as
 readable as real MNIST images, which shows that the model has learned the
 arithmetic itself, including carries, negative results and three-digit
 answers, and not only how to draw digits.
@@ -858,7 +860,7 @@ Depth helps most with 25\%, where the one-layer model is between memorizing and 
 \label{sec:limitations}
 \paragraph{Task 1.} Every model was trained with one seed, and sample quality and the GAN checkpoint were judged by eye.
 
-\paragraph{Task 2.} The image-to-text comparison has limits. Each model was trained with one seed, so small differences are not meaningful. The image model has more parameters because of the CNN. The evaluation of the text-to-image model has some limitations. The reader is itself not perfect (98.3\% sequence accuracy on real images), and it was trained on real images only, so it may misread some blurry generated digits, or accept some unclear ones. The digit accuracy also counts the blank positions, which are easy to generate, and is therefore higher than the accuracy on the actual digits; the sequence accuracy is the more reliable measure. In both models the MNIST images are drawn at random for every query, for the text-to-image model without a fixed seed, so a test query can show images that were also seen in training, which can make the test accuracies look better than they are. Tasks 2.1 and 2.4 use three seeds, one learning rate, one step budget and only two layers, so the gains of depth with 10\% are not conclusive.
+\paragraph{Task 2.} The image-to-text comparison has limits. Each model was trained with only three seeds, which is enough for the gap of 14 to 19 points but not for small differences. The image model has more parameters because of the CNN. The evaluation of the text-to-image model has some limitations. The reader is itself not perfect (97.4\% sequence accuracy on real images), and it was trained on real images only, so it may misread some blurry generated digits, or accept some unclear ones. The digit accuracy also counts the blank positions, which are easy to generate, and is therefore higher than the accuracy on the actual digits; the sequence accuracy is the more reliable measure.  Tasks 2.1 and 2.4 use three seeds, one learning rate, one step budget and only two layers, so the gains of depth with 10\% are not conclusive.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Conclusion}\label{sec:conclusion}
@@ -867,7 +869,7 @@ Both the VAE and the GAN generate new flowers from $\mathcal{N}(0,I)$ and change
 
 \subsection{Future Work}
 \label{sec:future-work}
-A quantitative measure of sample quality would replace the judgment by eye. A reader pre-trained on labeled digits would separate misreading from miscomputing in the image-to-text model. Test images from the MNIST test set would remove the overlap of training and test images. A model with a random input, such as a conditional VAE or GAN, could generate varied handwriting. More seeds and deeper encoders would show whether depth helps at 10\%.
+A quantitative measure of sample quality would replace the judgment by eye. A reader pre-trained on labeled digits would separate misreading from miscomputing in the image-to-text model.  A model with a random input, such as a conditional VAE or GAN, could generate varied handwriting. More seeds and deeper encoders would show whether depth helps at 10\%.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Required by the course's report-writing guidelines.
