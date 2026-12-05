@@ -241,10 +241,10 @@ labels, the CNN has to learn to read the digits only from this loss.
 \label{sec:theory-task2-3}
 The encoder reads the query as in Section~\ref{sec:theory-task2-1}. As the encoder and decoder have different hidden sizes, two linear bridge layers map the encoder's final hidden and cell states to the decoder's size, where they become its initial states. The decoder runs one step per answer character and gives one output vector per answer image. An attention layer~\citep{luong2015effectiveapproachesattentionbasedneural} compares the decoder output $h_t$ with the encoder output $\bar{h}_s$ of every query character through the score
 \begin{equation}
-  \displaystyle\text{score}(h_t, \bar{h}_s) = h_t^\top W_a \bar{h}_s ,
+  \displaystyle\text{score}(h_t, \bar{h}_s) = h_t^\top W_a \bar{h}_s .
   \label{eq:attn-score}
 \end{equation}
-and a softmax over $s$ turns them into attention weights,
+A softmax over $s$ turns these scores into attention weights,
 \begin{equation}
   \displaystyle \omega_{t,s} = \frac{\exp\big(\text{score}(h_t, \bar{h}_s)\big)}
                  {\sum_{s'} \exp\big(\text{score}(h_t, \bar{h}_{s'})\big)} .
@@ -268,7 +268,7 @@ Stacking $L$ LSTM layers in the encoder~\citep{sutskever2014} lets layer $l$ rea
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Experiments}\label{sec:experiments}
-The course gave two starter notebooks: the CAE, VAE and GAN networks with their training loops for a face set, and the generation, one-hot encoding and Text2TextRNN reference model of the arithmetic queries. We kept these parts and swapped the faces for our flowers. With their different starter settings (CAE: $d=512$, batch size 64; VAE: $d=64$, 64 filters, batch size 8; five epochs), the VAE ends below the CAE in validation BCE (0.5383 against 0.5491), the reverse of Table~\ref{tab:cae-vae}, so we gave both one shared setting ($d=128$, 128 filters, batch size 64, 20 epochs) to make them comparable. Everything else below we added: the $\beta$ sweep, the GAN variants, the split and error analysis, and the image-to-text, text-to-image and stacked models.
+The course gave two starter notebooks: the CAE, VAE and GAN networks with their training loops for a face set, and the generation, one-hot encoding and Text2TextRNN reference model of the arithmetic queries. We kept these parts and swapped the faces for our flowers. With the starter settings (CAE: $d=512$, batch size 64; VAE: $d=64$, 64 filters, batch size 8; five epochs), the VAE ends below the CAE in validation BCE (0.5383 against 0.5491), the reverse of Table~\ref{tab:cae-vae}. Its batch size of 8 gives it eight times as many gradient steps, which explains at least part of this lead. We therefore gave both models one shared setting: $d=128$, between the two starter sizes, the CAE's 128 filters and batch size 64, and 20 epochs instead of five to train longer. Everything else below we added: the $\beta$ sweep, the GAN variants, the split and error analysis, and the image-to-text, text-to-image and stacked models.
 
 \subsection{Task 1}
 \label{sec:experiments-task1}
@@ -373,7 +373,7 @@ We use the GAN generator from epoch 85 of run 3 and the VAEs of the last epoch (
 % encoding, and the tensor shapes and roles of the encoder and decoder LSTMs
 % of the provided Text2TextRNN.
 \paragraph{Data pipeline and reference model.}
-The starter code builds all 20,000 distinct queries $a{+}b$ and $a{-}b$ with $a,b\in\{0,\dots,99\}$, padded with spaces to $T_{\mathrm{in}}=5$ characters, and their answers, from $-99$ to 198, padded to $T_{\mathrm{out}}=3$, over $V=13$ characters (digits, $+$, $-$, space). 4,950 answers are negative, 10,100 have one or two digits and 4,950 three. A one-hot batch of $B$ queries has shape $(B,5,13)$. The encoder of Text2TextRNN ($H=256$) returns outputs of shape $(B,5,256)$, of which only the last hidden state, $(1,B,256)$, is kept as the context. It is repeated three times as the decoder input $(B,3,256)$, and a linear layer maps the decoder outputs to logits $(B,3,13)$. So the decoder never sees its own outputs, and the context alone holds the whole answer, whose first character, written from the left, depends on its length. No Task 2 model uses teacher forcing, a learning-rate schedule, weight decay or gradient clipping.
+The starter code builds all 20,000 distinct queries $a{+}b$ and $a{-}b$ with $a,b\in\{0,\dots,99\}$, padded with spaces to $T_{\mathrm{in}}=5$ characters. Their answers, from $-99$ to 198, are padded to $T_{\mathrm{out}}=3$, and both use $V=13$ characters (digits, $+$, $-$, space). 4,950 answers are negative, 10,100 have one or two digits and 4,950 three. A one-hot batch of $B$ queries has shape $(B,5,13)$. The encoder of Text2TextRNN ($H=256$) returns outputs of shape $(B,5,256)$, of which only the last hidden state, $(1,B,256)$, is kept as the context. It is repeated three times as the decoder input $(B,3,256)$, and a linear layer maps the decoder outputs to logits $(B,3,13)$. So the decoder never sees its own outputs, and the context alone holds the whole answer. Its first character, written from the left, already depends on the answer's length. No Task 2 model uses teacher forcing, a learning-rate schedule, weight decay or gradient clipping.
 
 \subsubsection{Task 2.1: Generalization vs.\ Memorization}
 \label{sec:experiments-task2-1}
@@ -410,9 +410,9 @@ epochs with the pixel-wise BCE loss, using Adam with learning rate $10^{-3}$
 and batch size 64, and keep the weights with the lowest mean absolute pixel
 error on the validation set (20\% of the training data). The test set is that of the image-to-text model, with answer images from the MNIST test set.
 
-To check whether the generated digits are correct, we use the convolutional
-network of Assignment~1 (two $3\times 3$ convolutions with 32 and 64 channels, each with ReLU and $2\times 2$ max-pooling, then two ReLU layers of 512 units with dropout 0.2 and 12 outputs: ten digits, minus and blank), trained on the real answer images of the training
-set (five epochs, Adam with learning rate $10^{-3}$, batch size 128), to read each generated image. We report the \emph{digit accuracy} (positions read correctly) and the \emph{sequence accuracy} (all three correct), with the reader's accuracy on the real test images as an upper limit.
+To check whether the generated digits are correct, a reader network reads each generated image. It is the convolutional
+network of Assignment~1: two $3\times 3$ convolutions with 32 and 64 channels, each with ReLU and $2\times 2$ max-pooling, then two ReLU layers of 512 units with dropout 0.2 and 12 outputs (ten digits, minus and blank). We train it on the real answer images of the training
+set (five epochs, Adam with learning rate $10^{-3}$, batch size 128). We report the \emph{digit accuracy} (positions read correctly) and the \emph{sequence accuracy} (all three correct), with the reader's accuracy on the real test images as an upper limit.
 
 
 \subsubsection{Task 2.4: Multi-Layer Architectures}
@@ -481,8 +481,8 @@ VAE $\beta{=}0.1$ & .5221 & 312.3 & 1.252 \\
 
 \subsubsection{Task 1.3: Generative Adversarial Network}
 \label{sec:results-task1-3}
-With the course models (run 0), the generator learned no structure: in
-every epoch, the samples were nearly uniform (gray in epoch 1, green in epoch 2 and dark red from epoch 3 on), identical for all $z$, with a regular grid
+With the course models (run 0), the generator learned no structure. In
+every epoch, the samples were nearly uniform and identical for all $z$: gray in epoch 1, green in epoch 2 and dark red from epoch 3 on, with a regular grid
 pattern caused by the $3 \times 3$, stride-2 transposed convolutions. From epoch 4 on, the discriminator gave 1.000 to real and generated images alike, so its loss stayed at the clipped maximum of 100 and the generator loss at 0. As these outputs were exactly 1 in 32-bit precision, the sigmoid of $D$ passed no gradient to either network, and training could not recover.
 
 In run 1, we replaced the course generator, which starts with a linear layer,
