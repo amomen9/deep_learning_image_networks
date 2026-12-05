@@ -36,14 +36,6 @@ get_ipython().run_line_magic('reset', '-f')
 # In[ ]:
 
 
-# If running in Google Colab, uncomment below to mount your drive:
-# from google.colab import drive
-# drive.mount('/content/drive', force_remount=True)
-
-
-# In[ ]:
-
-
 import os
 from tqdm.auto import tqdm
 import numpy as np

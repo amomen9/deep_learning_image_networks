@@ -1644,8 +1644,7 @@ def ask_query():
 # In[41]:
 
 
-#ask_query()
-# Begin: Fixed queries: draws the answer for a set list of queries, no typing needed
+# Begin: Fixed queries: draws the answer for a set list of queries without typing; ask_query() takes typed ones
 for q in ["3+4", "12+34", "58+67", "99+99", "50-50", "7-58", "10-99"]:
     generate_answer(q)
 # End: Fixed queries
