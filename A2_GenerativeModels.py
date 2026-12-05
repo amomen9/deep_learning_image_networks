@@ -963,9 +963,9 @@ show_baseline_images()
 
 # #### Observations
 # 
-# - After 5 epochs the held-out BCE per pixel value is 0.548 for the CAE and 0.539 for the VAE. The held-out values stay at or below the training values (the training value is the mean over an epoch in which the model still improves), so neither model overfits yet.
+# - After 5 epochs the held-out BCE per pixel value is 0.549 for the CAE and 0.538 for the VAE. The held-out values stay at or below the training values (the training value is the mean over an epoch in which the model still improves), so neither model overfits yet.
 # - The VAE's lower BCE, despite its smaller code ($d = 64$ against 512), comes at least partly from its batch size: 8 instead of 64 gives it 4,610 gradient steps in 5 epochs against 580 for the CAE.
-# - The held-out KL term of the VAE grows from 76 to 99 per image: as the reconstructions improve, the encoder moves further from the prior to carry more information about each image.
+# - The held-out KL term of the VAE grows from 73 to 99 per image: as the reconstructions improve, the encoder moves further from the prior to carry more information about each image.
 # - Both reconstructions are blurry. The CAE gives most flowers a pink cast and loses white petals; the VAE keeps the main colors.
 # - The VAE samples from the fixed grid are soft blobs of flower colors on green backgrounds: after 5 epochs the decoder has learned the color layout of the data set, not yet flower shapes.
 
