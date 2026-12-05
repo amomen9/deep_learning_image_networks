@@ -1464,18 +1464,25 @@ gan_generator = Generator(latent_dim=gan_latent_dim, out_channels=3, filters=128
 gan_generator.load_state_dict(ckpt["generator"])
 gan_generator.eval()
 
-def show_samples(generator, latent_dim, n=8, title='', seed=0):
+def show_samples(generator, latent_dim, n=8, title='', seed=0, save_path=None):
     """Sample z ~ N(0, I) and generate novel images."""
     g = torch.Generator().manual_seed(seed)
     z = torch.randn(n * n, latent_dim, generator=g).to(device)
     with torch.no_grad():
         imgs = (generator(z).cpu() + 1) / 2
-    grid = make_grid(imgs.clamp(0, 1), nrow=n, padding=2)
-    plt.figure(figsize=(12, 12))
+    # Begin: Report figure: 0.6 report column wide (1.95 in) at 300 dpi, white padding, title only when given, saved when save_path is given (argument added to the def line)
+    grid = make_grid(imgs.clamp(0, 1), nrow=n, padding=2, pad_value=1.0)
+    plt.figure(figsize=(1.95, 1.95), dpi=300)
     plt.imshow(grid.permute(1, 2, 0).numpy())
-    plt.axis('off'); plt.title(title); plt.show()
+    plt.axis('off')
+    if title:
+        plt.title(title, fontsize=8)
+    if save_path:
+        plt.savefig(save_path, dpi=300, bbox_inches='tight', pad_inches=0.01, facecolor='white')
+    plt.show()
+    # End: Report figure
 
-def show_interpolation(generator, latent_dim, n_steps=10, n_pairs=4, title='', seed=0):
+def show_interpolation(generator, latent_dim, n_steps=10, n_pairs=4, title='', seed=0, save_path=None):
     """For each pair (z1, z2) ~ N(0, I), generate z(a) = (1 - a) z1 + a z2 for a in [0, 1]."""
     g = torch.Generator().manual_seed(seed)
     z1 = torch.randn(n_pairs, latent_dim, generator=g)
@@ -1484,15 +1491,25 @@ def show_interpolation(generator, latent_dim, n_steps=10, n_pairs=4, title='', s
     z = torch.stack([(1 - a) * z1 + a * z2 for a in alphas], dim=1)
     with torch.no_grad():
         imgs = (generator(z.reshape(-1, latent_dim).to(device)).cpu() + 1) / 2
-    grid = make_grid(imgs.clamp(0, 1), nrow=n_steps, padding=2)
-    # Begin: Report size: one report column wide (3.25 in) at 300 dpi, 7 to 8 pt fonts
-    plt.figure(figsize=(3.25, 0.5 + 3.25 * n_pairs / n_steps), dpi=300)
+    # Begin: Report figure: one report column wide (3.25 in) at 300 dpi, white padding, 8 pt alpha labels, title only when given, saved when save_path is given (argument added to the def line)
+    grid = make_grid(imgs.clamp(0, 1), nrow=n_steps, padding=2, pad_value=1.0)
+    plt.figure(figsize=(3.25, 0.35 + 3.25 * n_pairs / n_steps), dpi=300)
     plt.imshow(grid.permute(1, 2, 0).numpy())
     plt.xticks([(i + 0.5) * grid.shape[2] / n_steps for i in range(n_steps)],
-               [f"{a:.2f}" for a in alphas], fontsize=7)
-    plt.yticks([]); plt.xlabel(r'$\alpha$', fontsize=8); plt.title(title, fontsize=8); plt.show()
-    # End: Report size
+               [f"{a:.2f}" for a in alphas], fontsize=8)
+    plt.yticks([]); plt.xlabel(r'$\alpha$', fontsize=9, labelpad=1)
+    plt.tick_params(axis='x', length=0, pad=2)
+    for spine in plt.gca().spines.values():
+        spine.set_visible(False)
+    if title:
+        plt.title(title, fontsize=8)
+    if save_path:
+        plt.savefig(save_path, dpi=300, bbox_inches='tight', pad_inches=0.01, facecolor='white')
+    plt.show()
+    # End: Report figure
 
-show_samples(gan_generator, gan_latent_dim, title='GAN (epoch 85): random samples from N(0, I)')
-show_interpolation(gan_generator, gan_latent_dim, title='GAN (epoch 85): linear latent interpolation')
+# Begin: Report figures: no titles inside the images (the report captions name them), saved to Report/Figures
+show_samples(gan_generator, gan_latent_dim, save_path='Report/Figures/gan_samples.png')
+show_interpolation(gan_generator, gan_latent_dim, save_path='Report/Figures/gan_interpolation.png')
+# End: Report figures
 
