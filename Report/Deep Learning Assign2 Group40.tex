@@ -556,7 +556,7 @@ curves reach a plateau with large oscillations: $D(x)$ stays between about
 \centering
 \includegraphics[width=\columnwidth]{Figures/gan_training.png}
 \caption{Training dynamics of the final GAN (run 3): per-epoch mean losses
-(left) and mean discriminator outputs on real and generated images (right).
+(left) and mean discriminator outputs $D(x)$ on real and $D(G(z))$ on generated images (right).
 The dashed line marks the theoretical equilibrium $D = 0.5$.}
 \label{fig:gan-training}
 \end{figure}
@@ -578,21 +578,21 @@ smeared or distorted.
 Figure~\ref{fig:gan-interpolation} shows the linear interpolations. In all
 four rows, each image differs only slightly from its neighbors, and there are
 no sudden jumps. Two weaker points
-are visible. In row 3, the intermediate images ($\alpha \approx 0.33$--$0.67$)
+are visible. In row 4, the intermediate images ($\alpha \approx 0.44$--$0.67$)
 consist of messy textures in which the flower is less clear than at either
 end, and in general the intermediate images look somewhat smoother and less
 detailed than the endpoints.
 
 \begin{figure}[bth]
 \centering
-\includegraphics[width=0.6\columnwidth]{gan_samples.png}
+\includegraphics[width=0.6\columnwidth]{Figures/gan_samples.png}
 \caption{64 random samples of the GAN (run 3, epoch 85),
 $z \sim \mathcal{N}(0, I)$.}
 \label{fig:gan-samples}
 \end{figure}
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{interpolation and samples.png}
+\includegraphics[width=\columnwidth]{Figures/gan_interpolation.png}
 \caption{Linear interpolation in the latent space of the GAN (run 3,
 epoch 85). Each row interpolates between a random pair $(z_1, z_2)$.}
 \label{fig:gan-interpolation}
@@ -621,7 +621,7 @@ around $\alpha\approx 0.4$--$0.6$.
 
 \begin{figure}[th]
 \centering
-\includegraphics[width=0.7\columnwidth]{Figures/vae_beta_sweep_samples_z128.png}
+\includegraphics[width=0.8\columnwidth]{Figures/vae_beta_sweep_samples_z128.png}
 \caption{Samples of VAEs trained with different $\beta$ ($d=128$), decoded from
 the same eight latent vectors $z\sim\mathcal{N}(0,I)$ (columns). Top to bottom:
 $\beta=0.1,\,0.5,\,1,\,2,\,4$.}
