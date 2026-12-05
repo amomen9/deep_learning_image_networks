@@ -791,44 +791,57 @@ display(error_rates(split_labels))
 
 
 # Ali begin: Failure-mode plots: error rate against the answer value, and the error types per split
-def plot_error_profile(label_sets, title):
+from itertools import zip_longest
+from matplotlib.lines import Line2D
+
+def plot_error_profile(label_sets):
     ### label_sets: {label: labels}; error rate per answer-value bin, and stacked error types per split
-    fig, (ax_value, ax_types) = plt.subplots(1, 2, figsize=(15, 4.2), gridspec_kw={'width_ratios': [3, 2]})
+    fig, (ax_value, ax_types) = plt.subplots(1, 2, figsize=(6.75, 2.2), dpi=300, gridspec_kw={'width_ratios': [4, 3]})
     colors = dict(zip(SPLIT_TRAIN_FRACTIONS, ['tab:blue', 'tab:orange', 'tab:green']))
+    styles = dict(zip(label_sets, ['-', '--', ':']))
     bins = np.arange(-100, 210, 10)
-    for (label, labels), style in zip(label_sets.items(), ['-', '--', ':']):
+    for label, labels in label_sets.items():
         for fraction in SPLIT_TRAIN_FRACTIONS:
             part = labels[labels['fraction'] == fraction]
             which = np.digitize(part['value'], bins) - 1
             error = pd.Series(~part['right'].values).groupby(which).mean() * 100
-            ax_value.plot(bins[error.index.values] + 5, error.values, style, color=colors[fraction],
-                          label=f'{label}, train {fraction:.0%}')
+            ax_value.plot(bins[error.index.values] + 5, error.values, styles[label], color=colors[fraction], linewidth=1)
     for edge in (0, 100):
-        ax_value.axvline(edge, color='gray', linestyle=':', linewidth=1)
-    ax_value.set_xlabel('true answer value v (bins of 10)')
-    ax_value.set_ylabel('test sequence error (%)')
-    ax_value.legend(fontsize=8, ncol=3, loc='upper center', bbox_to_anchor=(0.5, -0.18))
+        ax_value.axvline(edge, color='gray', linestyle=':', linewidth=0.8)
+    ax_value.set_xlabel('true answer value v (bins of 10)', fontsize=8)
+    ax_value.set_ylabel('test sequence error (%)', fontsize=7)
+    ax_value.tick_params(labelsize=7)
+    ### one legend entry per model (line style) and per training share (color), models in the first row
+    model_keys = [Line2D([], [], color='black', linestyle=styles[label], linewidth=1, label=label) for label in label_sets]
+    share_keys = [Line2D([], [], color=colors[fraction], linewidth=1, label=f'train {fraction:.0%}')
+                  for fraction in SPLIT_TRAIN_FRACTIONS]
+    keys = [key for pair in zip_longest(model_keys, share_keys) for key in pair if key is not None]
+    ax_value.legend(handles=keys, fontsize=7, ncol=3, handlelength=2, columnspacing=1, frameon=False,
+                    loc='upper center', bbox_to_anchor=(0.5, -0.29))
 
     bars = [(label, fraction) for label in label_sets for fraction in SPLIT_TRAIN_FRACTIONS]
     rates = {label: error_rates(labels) for label, labels in label_sets.items()}
-    x = np.arange(len(bars))
+    n = len(SPLIT_TRAIN_FRACTIONS)
+    x = np.array([k * (n + 0.5) + j for k in range(len(label_sets)) for j in range(n)])   ### a gap between models
     bottom = np.zeros(len(bars))
     for kind, color in zip(ERROR_TYPES, plt.cm.tab10.colors[3:8]):
         heights = np.array([rates[label].loc[kind, f'train {fraction:.0%}'] for label, fraction in bars])
         ax_types.bar(x, heights, bottom=bottom, color=color, label=kind)
         bottom += heights
-    ax_types.set_xticks(x, [f'{fraction:.0%}' for _, fraction in bars], fontsize=8)
-    n = len(SPLIT_TRAIN_FRACTIONS)
-    for k, label in enumerate(label_sets):   ### model name centred under its group of bars
-        ax_types.text(n * k + (n - 1) / 2, -0.11, label, transform=ax_types.get_xaxis_transform(),
-                      ha='center', va='top', fontsize=8)
-    ax_types.set_ylabel('share of test queries (%)')
-    ax_types.legend(fontsize=8, loc='upper left', bbox_to_anchor=(1.01, 1))
-    fig.suptitle(title)
+    ax_types.set_xticks(x, [f'{fraction * 100:.0f}' for _, fraction in bars], fontsize=7)
+    ax_types.tick_params(axis='y', labelsize=7)
+    ax_types.set_xlabel('training share (%)', fontsize=8)
+    ax_types.set_ylim(0, bottom.max() * 1.15)
+    for k, label in enumerate(label_sets):   ### model name centred above its group of bars
+        ax_types.text(k * (n + 0.5) + (n - 1) / 2, bottom[k * n:(k + 1) * n].max() + bottom.max() * 0.02, label,
+                      ha='center', va='bottom', fontsize=7)
+    ax_types.set_ylabel('share of test queries (%)', fontsize=7)
+    ax_types.legend(fontsize=7, ncol=3, handlelength=1, columnspacing=1, frameon=False,
+                    loc='upper center', bbox_to_anchor=(0.5, -0.29))
     fig.tight_layout()
     plt.show()
 
-plot_error_profile({'1 layer': split_labels}, 'Where and how the one-layer model fails (all seeds)')
+plot_error_profile({'1 layer': split_labels})
 # Ali end: Failure-mode plots
 
 
@@ -1563,13 +1576,21 @@ print(f"reader on GENERATED    | digit acc {d:.3f} | sequence acc {s:.3f}")
 # Generated (left) vs real (right) answer images, with what the reader sees
 queries = decode_labels(X_test[:5])
 gen_text = read_images(gen[:5])
+# Ali begin: Report size: the five examples in one grid, two query pairs per row, one report column wide, 7 pt titles
+fig, axes = plt.subplots(3, 5, figsize=(3.25, 1.45), dpi=300, gridspec_kw={'width_ratios': [1, 1, 0.15, 1, 1]})
+for ax in axes.flat:
+    ax.axis("off")
 for i in range(5):
-    plt.subplot(1, 2, 1); plt.axis("off"); plt.title(f"generated: '{gen_text[i]}'")
-    plt.imshow(np.hstack(gen[i].numpy()), cmap="gray")
-    plt.subplot(1, 2, 2); plt.axis("off"); plt.title(f"real: '{yt_test[i]}'")
-    plt.imshow(np.hstack(y_test[i].numpy()), cmap="gray")
-    print(f"Query: '{queries[i]}'")
-    plt.show()
+    row, pair = divmod(i, 2)   ### two query pairs per row, an empty narrow column between them
+    ax_gen, ax_real = axes[row, 3 * pair], axes[row, 3 * pair + 1]
+    ax_gen.set_title(f"generated: '{gen_text[i]}'", fontsize=7)
+    ax_gen.imshow(np.hstack(gen[i].numpy()), cmap="gray")
+    ax_real.set_title(f"real: '{yt_test[i]}'", fontsize=7)
+    ax_real.imshow(np.hstack(y_test[i].numpy()), cmap="gray")
+    print(f"Query {i + 1}: '{queries[i]}'")
+plt.tight_layout(pad=0.2, w_pad=0.2, h_pad=0.2)
+plt.show()
+# Ali end: Report size
 
 
 # ## Try your own query
@@ -1726,7 +1747,7 @@ plot_split_curves(depth_sets, 'One layer, H = 256 (solid), two layers (dashed) a
 depth_labels = {label: pd.concat([label_test_queries(r) for r in results]) for label, results in depth_sets.items()}
 display(pd.concat({label: accuracy_by_group(labels) for label, labels in depth_labels.items()}, axis=1))
 display(pd.concat({label: error_rates(labels) for label, labels in depth_labels.items()}, axis=1))
-plot_error_profile(depth_labels, 'Failure profile: one layer, H = 256 (solid), two layers (dashed), one layer, H = 330 (dotted)')
+plot_error_profile(depth_labels)
 plot_query_grid({f'{label}, train 10%': r for label, results in depth_sets.items()
                  for r in results if r['fraction'] == 0.1 and r['seed'] == 0}, 'Train 10%, seed 0')
 # Ali end: Depth failure modes
