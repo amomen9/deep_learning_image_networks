@@ -1419,18 +1419,23 @@ shutil.copy(os.path.join(run3_dir, "losses.csv"), "gan_run3_losses.csv")
 hist = pd.read_csv("gan_run3_losses.csv")
 # Ali end: Run 3 log
 
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4))
-ax1.plot(hist.epoch, hist.d_loss, label="Discriminator loss")
-ax1.plot(hist.epoch, hist.g_loss, label="Generator loss")
-ax1.set_xlabel("Epoch"); ax1.set_ylabel("BCE loss (epoch mean)")
-ax1.set_title("GAN losses"); ax1.legend(); ax1.grid(alpha=0.3)
+# Ali begin: Report size: one report column wide (3.25 in) at 300 dpi, 6.5 to 8 pt fonts, short legend labels
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(3.25, 1.6), dpi=300)
+ax1.plot(hist.epoch, hist.d_loss, label="D loss", linewidth=0.8)
+ax1.plot(hist.epoch, hist.g_loss, label="G loss", linewidth=0.8)
+ax1.set_xlabel("Epoch", fontsize=7); ax1.set_ylabel("BCE loss (epoch mean)", fontsize=7)
+ax1.set_title("GAN losses", fontsize=8); ax1.legend(fontsize=6.5, handlelength=1.2); ax1.grid(alpha=0.3)
 
-ax2.plot(hist.epoch, hist.D_x, label="D(x): real images")
-ax2.plot(hist.epoch, hist.D_G_z, label="D(G(z)): generated images")
-ax2.axhline(0.5, color="grey", ls="--", lw=1)
-ax2.set_xlabel("Epoch"); ax2.set_ylabel("Mean discriminator output")
-ax2.set_ylim(0, 1); ax2.set_title("Discriminator outputs"); ax2.legend(); ax2.grid(alpha=0.3)
-plt.tight_layout(); plt.show()
+ax2.plot(hist.epoch, hist.D_x, label="D(x), real", linewidth=0.8)
+ax2.plot(hist.epoch, hist.D_G_z, label="D(G(z)), generated", linewidth=0.8)
+ax2.axhline(0.5, color="grey", ls="--", lw=0.8)
+ax2.set_xlabel("Epoch", fontsize=7); ax2.set_ylabel("Mean D output", fontsize=7)
+ax2.set_ylim(0, 1); ax2.set_title("Discriminator outputs", fontsize=8)
+ax2.legend(fontsize=6.5, handlelength=1.2, loc="center right", framealpha=0.7); ax2.grid(alpha=0.3)
+for ax in (ax1, ax2):
+    ax.tick_params(labelsize=7)
+plt.tight_layout(w_pad=0.6); plt.show()
+# Ali end: Report size
 
 
 # ---
@@ -1476,11 +1481,13 @@ def show_interpolation(generator, latent_dim, n_steps=10, n_pairs=4, title='', s
     with torch.no_grad():
         imgs = (generator(z.reshape(-1, latent_dim).to(device)).cpu() + 1) / 2
     grid = make_grid(imgs.clamp(0, 1), nrow=n_steps, padding=2)
-    plt.figure(figsize=(n_steps * 1.3, n_pairs * 1.5))
+    # Ali begin: Report size: one report column wide (3.25 in) at 300 dpi, 7 to 8 pt fonts
+    plt.figure(figsize=(3.25, 0.5 + 3.25 * n_pairs / n_steps), dpi=300)
     plt.imshow(grid.permute(1, 2, 0).numpy())
     plt.xticks([(i + 0.5) * grid.shape[2] / n_steps for i in range(n_steps)],
-               [f"{a:.2f}" for a in alphas])
-    plt.yticks([]); plt.xlabel(r'$\alpha$'); plt.title(title); plt.show()
+               [f"{a:.2f}" for a in alphas], fontsize=7)
+    plt.yticks([]); plt.xlabel(r'$\alpha$', fontsize=8); plt.title(title, fontsize=8); plt.show()
+    # Ali end: Report size
 
 show_samples(gan_generator, gan_latent_dim, title='GAN (epoch 85): random samples from N(0, I)')
 show_interpolation(gan_generator, gan_latent_dim, title='GAN (epoch 85): linear latent interpolation')
