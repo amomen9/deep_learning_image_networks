@@ -483,7 +483,7 @@ decodes $\mu$.}
 
 
 During training, the reconstruction term of the VAE decreases and the KL term
-rises from a small value to about 115 per image, where it stays roughly constant.
+rises from a small value to about 116 per image, where it levels off.
 With $\beta=1$, the BCE is 0.5297 per pixel value, slightly higher than that of
 the CAE (0.5269), and the MSE is 0.01439, slightly lower (0.01453;
 Table~\ref{tab:cae-vae}). A separate training run of the same model, which we use
@@ -519,7 +519,7 @@ VAE $\beta{=}0.1$ & .5221 & 312.3 & 1.252 \\
 \label{sec:results-task1-3}
 With the course models (run 0), the generator did not learn any structure: in
 every epoch, all samples were nearly uniform images (gray in epoch 1, green in epoch 2 and dark red from epoch 3 on), identical across different $z$, with a regular grid
-pattern caused by the $3 \times 3$, stride-2 transposed convolutions. From epoch 4 on, the discriminator gave about 1.000 to real and generated images alike, so its loss stayed at the clipped maximum of 100 and the generator loss at 0.
+pattern caused by the $3 \times 3$, stride-2 transposed convolutions. From epoch 4 on, the discriminator gave about 1.000 to real and generated images alike, so its loss stayed at the clipped maximum of 100 and the generator loss at 0. Because these outputs were exactly 1 in 32-bit precision, the sigmoid of $D$ passed no gradient to either network, so training could not leave this state.
 
 In run 1, we replaced the course generator, which starts with a linear layer,
 with a DCGAN-style
@@ -530,7 +530,7 @@ However, horizontal stripe and grid patterns kept appearing in some of the image
 which led us to believe that the discriminator was too strong. 
 
 In run 2, we therefore strengthened the generator by setting
-$\textit{filters} = 128$, and increased the latent dimension from 256 to 512.
+$\textit{filters} = 128$, increased the latent dimension from 256 to 512, and, as in DCGAN, removed batch normalization from the first discriminator layer.
  The
 samples stayed blurry and patchy, however. In hindsight, we had overcorrected:
 with the same \textit{filters} value the generator grew to 19.4M parameters,
@@ -544,7 +544,7 @@ generator loss drops sharply from 13.4 to about 2.2, and the discriminator
 outputs move towards each other ($D(x) \approx 0.65$,
 $D(G(z)) \approx 0.35$): this is where the two networks are closest to
 balanced. Between epochs 5 and 30 the discriminator gradually gains the upper
-hand, and the generator loss rises to about 5--6. From epoch 30 onward the
+hand, and the generator loss rises to about 5. From epoch 30 onward the
 curves reach a plateau with large oscillations: $D(x)$ stays between about
 0.79 and 0.98 and $D(G(z))$ between about 0.02 and 0.21, with regular spikes in which $D(G(z))$ rises and $D(x)$ drops at the same time. The curves never approach the theoretical equilibrium of $D = 0.5$. Nevertheless, the training did not collapse, and the generated samples kept improving visually until about epoch 85, with epochs 90 to 95 of similar quality (Figure~\ref{fig:gan-samples}).
 
@@ -647,27 +647,30 @@ $\alpha=0$ (left) to $\alpha=1$ (right).}
 \label{fig:failures}
 \end{figure*}
 \begin{table}[th]
-\caption{Accuracy (\%) of Text2TextRNN, mean $\pm$ standard deviation over three seeds. Train: training share; seq., char.: sequence and character accuracy; test: unseen queries.}
+\caption{Accuracy (\%) of Text2TextRNN, mean $\pm$ standard deviation over three seeds. Train: training share; $L$, $H$: encoder layers and hidden size ($L{=}1$, $H{=}330$ has about as many parameters as $L{=}2$, $H{=}256$); seq., char.: sequence and character accuracy; test: unseen queries.}
 \label{tab:splits}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llccc@{}}
 \toprule
-Train & Encoder & Train seq. & Test char. & Test seq. \\
+Train & $L$, $H$ & Train seq. & Test char. & Test seq. \\
 \midrule
-50\% & 1 layer & 99.7$\pm$0.1 & 98.8$\pm$0.2 & 96.5$\pm$0.6 \\
- & 2 layers & 100.0$\pm$0.0 & 99.5$\pm$0.0 & 98.7$\pm$0.1 \\
+50\% & 1, 256 & 99.7$\pm$0.1 & 98.8$\pm$0.2 & 96.5$\pm$0.6 \\
+ & 2, 256 & 100.0$\pm$0.0 & 99.5$\pm$0.0 & 98.7$\pm$0.1 \\
+ & 1, 330 & 99.7$\pm$0.0 & 99.0$\pm$0.1 & 97.0$\pm$0.4 \\
 \midrule
-25\% & 1 layer & 99.9$\pm$0.1 & 95.6$\pm$0.7 & 87.8$\pm$1.6 \\
- & 2 layers & 100.0$\pm$0.0 & 97.8$\pm$0.3 & 93.9$\pm$0.9 \\
+25\% & 1, 256 & 99.9$\pm$0.1 & 95.6$\pm$0.7 & 87.8$\pm$1.6 \\
+ & 2, 256 & 100.0$\pm$0.0 & 97.8$\pm$0.3 & 93.9$\pm$0.9 \\
+ & 1, 330 & 99.9$\pm$0.1 & 95.9$\pm$0.6 & 88.6$\pm$1.6 \\
 \midrule
-10\% & 1 layer & 100.0$\pm$0.0 & 70.8$\pm$1.7 & 27.8$\pm$3.7 \\
- & 2 layers & 100.0$\pm$0.0 & 72.9$\pm$0.5 & 30.8$\pm$1.3 \\
+10\% & 1, 256 & 100.0$\pm$0.0 & 70.8$\pm$1.7 & 27.8$\pm$3.7 \\
+ & 2, 256 & 100.0$\pm$0.0 & 72.9$\pm$0.5 & 30.8$\pm$1.3 \\
+ & 1, 330 & 97.5$\pm$4.0 & 69.6$\pm$1.2 & 25.7$\pm$2.8 \\
 \bottomrule
 \end{tabular}
 \end{table}
-At every split the one-layer model answers almost all of its training queries correctly, but its test sequence accuracy falls from 96.5\% with 50\% of the queries to 27.8\% with 10\% (Table~\ref{tab:splits}). With 10\% the training loss falls to about $10^{-3}$, while the validation loss rises after about 3,100 to 3,400 steps. Off-by-1 answers are the largest error type at every split (1.65, 7.40 and 37.62\% of the test queries), while malformed answers and wrong signs together stay below 1.3\% (Figure~\ref{fig:failures}). The error peaks for answers between 0 and 9 (23.9 and 50.4\% with 50 and 25\%, against 4.0 and 11.4\% for answers from 20 to 89). Subtraction is harder than addition (82.6 against 93.0\% with 25\%), while carries and borrows make no difference (88.4 against 87.3\%).
+At every split the one-layer model answers almost all of its training queries correctly, but its test sequence accuracy falls from 96.5\% with 50\% of the queries to 27.8\% with 10\% (Table~\ref{tab:splits}). With 10\% the training loss falls to about $10^{-3}$, while the validation loss rises after about 3,100 to 3,400 steps. Off-by-1 answers are the largest error type at every split (1.65, 7.40 and 37.62\% of the test queries with 50, 25 and 10\%), while malformed answers and wrong signs together stay below 1.3\% (Figure~\ref{fig:failures}). The error peaks for answers between 0 and 9 (23.9 and 50.4\% with 50 and 25\%, against 4.0 and 11.4\% for answers from 20 to 89). Subtraction is harder than addition (82.6 against 93.0\% with 25\%), while carries and borrows make no difference (88.4 against 87.3\%).
 
 \subsubsection{Task 2.2: Image-to-Text Model}
 \label{sec:results-task2-2}
@@ -746,7 +749,7 @@ queries, with the answer read by the reader network.}
 \end{figure}
 \subsubsection{Task 2.4: Multi-Layer Architectures}
 \label{sec:results-task2-4}
-Two layers raise the test sequence accuracy for every seed with 50\% (+1.6 to +2.9 points) and 25\% of the queries (+5.4 to +7.2 points), and by +6.5, 0.0 and +2.4 points with 10\% (Table~\ref{tab:splits}). The one-layer model with $H=330$ gains at most 1.4 points per seed with 50 and 25\% (97.0 and 88.6\%) and reaches 25.7\% with 10\%. With two layers, off-by-1 answers fall from 1.65 to 0.84\% (50\%) and from 7.40 to 3.88\% (25\%) of the test queries, and the error for answers between 0 and 9 from 23.9 to 7.2\% and from 50.4 to 22.8\% (Figure~\ref{fig:failures}); subtraction rises from 82.6 to 92.0\% (25\%). A linear probe reads $a$, $b$ and $v$ from all trained contexts with $R^2$ from 0.945 to 0.998, against 0.04 to 0.62 untrained; two layers hold $v$ slightly better and the operands slightly worse.
+Two layers raise the test sequence accuracy for every seed with 50\% (+1.6 to +2.9 points) and 25\% of the queries (+5.4 to +7.2 points), and with 10\% by +6.5, 0.0 and +2.4 points for seeds 0, 1 and 2 (Table~\ref{tab:splits}). The one-layer model with $H=330$ gains at most 1.4 points per seed with 50 and 25\%; with 10\%, its mean is lowered by one seed whose best validation epoch (131 of 400) answers only 92.9\% of the training queries. With two layers, off-by-1 answers fall from 1.65 to 0.84\% (50\%) and from 7.40 to 3.88\% (25\%) of the test queries, and the error for answers between 0 and 9 from 23.9 to 7.2\% (50\%) and from 50.4 to 22.8\% (25\%; Figure~\ref{fig:failures}); subtraction rises from 82.6 to 92.0\% (25\%). A linear probe reads $a$, $b$ and $v$ from all trained contexts with $R^2$ from 0.945 to 0.998, against 0.04 to 0.62 untrained; two layers hold $v$ slightly better and the operands slightly worse.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Discussion}\label{sec:discussion}
