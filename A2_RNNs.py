@@ -832,6 +832,7 @@ def plot_error_profile(label_sets):
     ax_types.tick_params(axis='y', labelsize=7)
     ax_types.set_xlabel('training share (%)', fontsize=8)
     ax_types.set_ylim(0, bottom.max() * 1.15)
+    ax_types.set_xlim(x.min() - 1.5, x.max() + 1.5)   ### room for the longest model name inside the frame
     for k, label in enumerate(label_sets):   ### model name centred above its group of bars
         ax_types.text(k * (n + 0.5) + (n - 1) / 2, bottom[k * n:(k + 1) * n].max() + bottom.max() * 0.02, label,
                       ha='center', va='bottom', fontsize=7)
