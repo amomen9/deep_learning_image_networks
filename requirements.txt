@@ -1,11 +1,12 @@
-# versions get pinned once the notebooks run end to end
-torch
-torchvision
-numpy
-pandas
-matplotlib
-scipy
-opencv-python
-scikit-learn
-tqdm
-jupyter
+# Versions the notebooks were run with (Python 3.14.5, CUDA 13.0)
+# CUDA build of torch: pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1
+torchvision==0.29.1
+numpy==2.4.6
+pandas==3.0.1
+matplotlib==3.10.8
+scipy==1.17.0
+opencv-python==5.1.0.95
+scikit-learn==1.8.0
+tqdm==4.67.3
+jupyter==1.1.1
