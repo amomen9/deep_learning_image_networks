@@ -36,11 +36,14 @@ Report/**/*-second.tex
 Report/**/*-second.pdf
 Report/**/*-existing.tex
 Report/**/*-existing.pdf
+Report/**/*-draft.tex
+Report/**/*-draft.pdf
 
 # Temporary report generated PDFs
 Report/*-first.pdf
 Report/*-second.pdf
 Report/*-existing.pdf
+Report/*-draft.pdf
 
 # LaTeX auxiliary files
 *.log
