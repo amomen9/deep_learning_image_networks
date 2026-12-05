@@ -773,9 +773,9 @@ definition; lower block: from our runs (Section~\ref{sec:results-task1}). Only t
 \toprule
  & CAE & VAE & GAN \\
 \midrule
-Networks & Conv encoder, transposed-conv decoder & Same; encoder outputs $\boldsymbol{\mu},\boldsymbol{\sigma}$ & Generator + discriminator \\
-Latent $\mathbf{z}$ & $f(\mathbf{x})$, no prior & $\boldsymbol{\mu}+\boldsymbol{\sigma}\odot\boldsymbol{\epsilon}$; $\mathcal{N}(\mathbf{0},\mathbf{I})$ prior via KL & Noise input, $\mathcal{N}(\mathbf{0},\mathbf{I})$ \\
-Sampling & Not possible & Decode $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ & Generate from $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ \\
+Networks & Conv encoder, transposed-conv decoder & Same; encoder outputs $\mu,\sigma$ & Generator + discriminator \\
+Latent $z$ & $f_\phi(x)$, no prior & $\mu+\sigma\odot\epsilon$; $\mathcal{N}(0,I)$ prior via KL & Noise input, $\mathcal{N}(0,I)$ \\
+Sampling & Not possible & Decode $z\sim\mathcal{N}(0,I)$ & Generate from $z\sim\mathcal{N}(0,I)$ \\
 Loss / optim. & Reconstruction; 1 optimizer & Reconstruction + KL; 1 optimizer & BCE per network; 2 Adam, alternating \\
 \midrule
 Stability & Stable, no overfitting & Stable for all $\beta$, no posterior collapse & Needed DCGAN balance; $D$ dominates \\
@@ -802,7 +802,7 @@ which fits its more detailed, though distorted, samples.
 
 \paragraph{Training stability.}
 The CAE and the VAE trained without difficulty: smooth loss curves, validation loss
-equal to the training loss, and stable runs for all five values of $\beta$. No latent
+almost equal to the training loss, and stable runs for all five values of $\beta$. No latent
 dimension was ignored, as all 128 have an average KL above 0.01 nats. They optimize
 one loss against fixed targets, unlike the GAN, whose two networks must stay balanced
 (Section~\ref{sec:theory-task1-3}). The GAN needed four runs before mirrored DCGAN networks trained stably (Section~\ref{sec:results-task1-3}).
@@ -826,7 +826,7 @@ regions the decoder has not learned well; we did not test this. The GAN interpol
 
 \subsubsection{Task 2.1: Generalization vs.\ Memorization}
 \label{sec:discussion-task2-1}
-The gap between training and test accuracy shows that the model generalizes with 50\% of the queries, partly with 25\%, and mostly memorizes with 10\%. Most wrong answers keep the format and the sign and are off by one, so the exact digits are learned last. The errors follow the value of the answer, not the digits of the operands: carries cost nothing, while answers between 0 and 9 fail most, because there the sign and the length of the answer hinge on a small difference between $a$ and $b$, and the length must be settled before the first digit is written. The model therefore does not add column by column as a person would.
+The gap between training and test accuracy shows that the model generalizes with 50\% of the queries, partly with 25\%, and mostly memorizes with 10\%. Most wrong answers keep the format and the sign, and the most common error is an answer off by one, so the exact digits are learned last. The errors follow the value of the answer, not the digits of the operands: carries cost nothing, while answers between 0 and 9 fail most, because there the sign and the length of the answer hinge on a small difference between $a$ and $b$, and the length must be settled before the first digit is written. The model therefore does not add column by column as a person would.
 
 \subsubsection{Task 2.2: Image-to-Text Model}
 \label{sec:discussion-task2-2}
@@ -863,22 +863,22 @@ comes from the random style cannot be learned.
 
 \subsubsection{Task 2.4: Multi-Layer Architectures}
 \label{sec:discussion-task2-4}
-Depth helps most with 25\%, where the one-layer model is between memorizing and generalizing, and it shrinks the existing failure modes without adding new ones. As the equally large one-layer model gains little, the gain comes from depth, not from size. All trained encoders store the answer almost linearly, so the small $R^2$ differences cannot explain the accuracy gains; what else the second layer adds we did not test. With 10\% the number of examples, not the architecture, limits every encoder.
+Depth helps most with 25\%, where the one-layer model is between memorizing and generalizing, and it shrinks the existing failure modes without adding new ones. As the equally large one-layer model gains little, the gain comes from depth, not from size. All trained encoders store the answer almost linearly, so the small $R^2$ differences cannot explain the accuracy gains; we did not test what else the second layer adds. With 10\% the number of examples, not the architecture, limits every encoder.
 
 \subsection{Limitations}
 \label{sec:limitations}
-\paragraph{Task 1.} Every model was trained with one seed, and sample quality and the GAN checkpoint were judged by eye.
+\paragraph{Task 1.} Every model was trained with one seed, and sample quality and the GAN checkpoint were judged by eye. The $\beta$ sweep kept $d=128$ and 20 epochs fixed, so its trends may not hold for other values. The GAN runs changed several settings at once and ran for 20 to 100 epochs, so run 2 (20 epochs) may have been judged too early, as run 1 showed petals only around epoch 40. Our explanation of the cluttered samples at small $\beta$ was not tested.
 
-\paragraph{Task 2.} The image-to-text comparison has limits. Each model was trained with only three seeds, which is enough for the gap of 14 to 19 points but not for small differences. The image model has more parameters because of the CNN. The evaluation of the text-to-image model has some limitations. The reader is itself not perfect (97.4\% sequence accuracy on real images), and it was trained on real images only, so it may misread some blurry generated digits, or accept some unclear ones. Its scores vary by about one point between trainings: in four reruns, it read 96.3 to 97.9\% of the real answers, and 94.5 and 94.6\% of our model's answers in the two that kept it. The digit accuracy also counts the blank positions, which are easy to generate, and is therefore higher than the accuracy on the actual digits; the sequence accuracy is the more reliable measure.  Tasks 2.1 and 2.4 use three seeds, one learning rate, one step budget and only two layers, so the gains of depth with 10\% are not conclusive.
+\paragraph{Task 2.} The image-to-text comparison has limits. Each model was trained with only three seeds, which is enough for the gap of 14 to 19 points but not for small differences. The image model has more parameters because of the CNN, and our evaluation cannot tell a misread operand from a miscomputed answer. The evaluation of the text-to-image model has some limitations. All its results come from one trained model. The reader is itself not perfect (97.4\% sequence accuracy on real images), and it was trained on real images only, so it may misread some blurry generated digits, or accept some unclear ones. Its scores vary by about one point between trainings: retrained in four reruns, it read 96.3 to 97.9\% of the real answers, and, in the two reruns that kept our saved model, 94.5 and 94.6\% of the generated ones. The digit accuracy also counts the blank positions, which are easy to generate, and is therefore higher than the accuracy on the actual digits; the sequence accuracy is the more reliable measure.  Tasks 2.1 and 2.4 use three seeds, one learning rate, one step budget and only two layers, so the gains of depth with 10\% are not conclusive, and what the second layer adds was not tested.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Conclusion}\label{sec:conclusion}
- The GAN took most of our effort: it trained stably only once its two networks were matched in capacity, which we found by changing one network at a time. Sorting the errors by type told us more than the accuracy alone. Fixing the evaluation before training (several seeds, a quality measure, separate test images) would have made our comparisons stronger.
+ The GAN took most of our effort: it trained stably only once its two networks were matched in capacity, but as each of our runs changed several settings at once, we cannot say which change mattered most. Sorting the errors by type told us more than the accuracy alone. Fixing the evaluation before training (several seeds, a quality measure, separate test images) would have made our comparisons stronger.
 
 
 \subsection{Future Work}
 \label{sec:future-work}
-A quantitative measure of sample quality would replace the judgment by eye. A reader pre-trained on labeled digits would separate misreading from miscomputing in the image-to-text model.  A model with a random input, such as a conditional VAE or GAN, could generate varied handwriting. More seeds and deeper encoders would show whether depth helps at 10\%.
+The Fr\'echet Inception Distance~\citep{heusel2017} of every saved GAN checkpoint and VAE would replace the judgment by eye in choosing the epoch and comparing the models. Repeating the GAN runs one change at a time, with equal epochs, would show which change made training stable. Comparing, for each $\beta$, the region of the prior that the encoded images cover would test our explanation of the cluttered samples. A reader pre-trained on labeled digits would separate misreading from miscomputing in the image-to-text model. A model with a random input, such as a conditional VAE or GAN, could generate varied handwriting. Ten seeds and three or four encoder layers would show whether depth helps at 10\%, and probing each layer for the sign and length of the answer would show what the second layer adds.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Required by the course's report-writing guidelines.
