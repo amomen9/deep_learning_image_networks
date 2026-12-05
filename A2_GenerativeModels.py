@@ -1437,7 +1437,7 @@ for ax in (ax1, ax2):
               handlelength=1.2, columnspacing=1.0, borderaxespad=0.2)
     ax.tick_params(labelsize=7.5); ax.grid(alpha=0.3)
 plt.tight_layout(w_pad=0.8)
-plt.savefig("Report/Figures/gan_training.png", dpi=300, facecolor="white")
+plt.savefig("Report/Figures/gan_training.png", dpi=300, bbox_inches="tight", pad_inches=0.03, facecolor="white")
 plt.show()
 # End: Report figure
 
@@ -1472,7 +1472,7 @@ def show_samples(generator, latent_dim, n=8, title='', seed=0, save_path=None):
         imgs = (generator(z).cpu() + 1) / 2
     # Begin: Report figure: 0.6 report column wide (1.95 in) at 300 dpi, white padding, title only when given, saved when save_path is given (argument added to the def line)
     grid = make_grid(imgs.clamp(0, 1), nrow=n, padding=2, pad_value=1.0)
-    plt.figure(figsize=(1.95, 1.95), dpi=300)
+    plt.figure(figsize=(1.95, 1.95), dpi=300).add_axes([0, 0, 1, 1])
     plt.imshow(grid.permute(1, 2, 0).numpy())
     plt.axis('off')
     if title:
@@ -1493,7 +1493,7 @@ def show_interpolation(generator, latent_dim, n_steps=10, n_pairs=4, title='', s
         imgs = (generator(z.reshape(-1, latent_dim).to(device)).cpu() + 1) / 2
     # Begin: Report figure: one report column wide (3.25 in) at 300 dpi, white padding, 8 pt alpha labels, title only when given, saved when save_path is given (argument added to the def line)
     grid = make_grid(imgs.clamp(0, 1), nrow=n_steps, padding=2, pad_value=1.0)
-    plt.figure(figsize=(3.25, 0.35 + 3.25 * n_pairs / n_steps), dpi=300)
+    plt.figure(figsize=(3.25, 3.25 * grid.shape[1] / grid.shape[2]), dpi=300).add_axes([0, 0, 1, 1])
     plt.imshow(grid.permute(1, 2, 0).numpy())
     plt.xticks([(i + 0.5) * grid.shape[2] / n_steps for i in range(n_steps)],
                [f"{a:.2f}" for a in alphas], fontsize=8)
