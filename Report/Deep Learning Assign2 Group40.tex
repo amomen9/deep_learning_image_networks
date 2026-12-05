@@ -174,25 +174,24 @@ A Generative Adversarial Network~\citep{goodfellow2014generativeadversarialnetwo
 random latent vector $z \sim \mathcal{N}(0, I)$ to an image $G(z)$. The
 \emph{discriminator} $D$ is a binary classifier that receives an image and
 outputs the probability $D(x) \in [0,1]$ that $x$ comes from the real dataset
-rather than the generator. The training can be formulated as the following optimization problem:
+rather than the generator. With $p_\text{data}$ the distribution of the real images, the training can be formulated as the following optimization problem:
 \begin{equation}
+  \begin{split}
   \min_G \max_D \;
-  \mathbb{E}_{x \sim p_\text{data}}\big[\log D(x)\big] +
-  \mathbb{E}_{z \sim p(z)}\big[\log\big(1 - D(G(z))\big)\big].
+  &\mathbb{E}_{x \sim p_\text{data}}\big[\log D(x)\big]\\
+  &+\mathbb{E}_{z \sim \mathcal{N}(0,I)}\big[\log\big(1 - D(G(z))\big)\big].
+  \end{split}
   \label{eq:gan-objective}
 \end{equation}
 
-In practice the two networks are updated in turns, using the binary
-cross-entropy (BCE) loss. Instead of minimizing $\log(1 - D(G(z)))$, the
-generator is trained to maximize $\log D(G(z))$, i.e.\ generated images are
-labeled as ``real'' in the generator's loss. This \emph{non-saturating} loss
+In practice the two networks are updated in turns, using the BCE loss. Instead of minimizing $\log(1 - D(G(z)))$, the
+generator minimizes $\mathcal{L}_G = -\log D(G(z))$, averaged over the batch, i.e.\ generated images are
+labeled as real in the generator's loss. This \emph{non-saturating} loss
 gives the same fixed point but much stronger gradients early in training.
 
-A discriminator that is too strong or too weak makes training fail, because the generator no longer receives a useful signal. 
+A discriminator that is too strong or too weak makes training fail, because the generator no longer receives a useful signal. The generator can also find a small set of images that the discriminator mistakenly classifies as real, and produce these images over and over again for every latent vector $z$. This is called \emph{mode collapse}: the samples lose their diversity and, in the extreme case, become identical regardless of $z$.
 
-The generator can also find a small set of images that the discriminator mistakenly classifies as real, and produce these images over and over again for every latent vector $z$. This is called \emph{mode collapse}: the samples lose their diversity and, in the extreme case, become identical regardless of $z$.
-
-The Deep Convolutional GAN (DCGAN)~\citep{radford2016} is a set of architectural guidelines that make GAN training more stable: strided convolutions in the discriminator and transposed convolutions in the generator instead of pooling, batch normalization in both networks, LeakyReLU activations in the discriminator, and a $\tanh$ output in the generator, with images scaled to $[-1, 1]$.
+The Deep Convolutional GAN (DCGAN)~\citep{radford2016} is a set of architectural guidelines that make GAN training more stable: strided convolutions in the discriminator and transposed convolutions in the generator instead of pooling, batch normalization~\citep{ioffe2015} in both networks, LeakyReLU activations in the discriminator, and a $\tanh$ output in the generator, with images scaled to $[-1, 1]$.
 
 \subsubsection{Task 1.4: Latent Space Exploration}
 \label{sec:theory-task1-4}
@@ -200,9 +199,7 @@ The Deep Convolutional GAN (DCGAN)~\citep{radford2016} is a set of architectural
 
 Generating images from random samples of the prior allows us to evaluate two
 properties of a model. First, the \emph{quality} and \emph{diversity} of the
-samples: the images should look realistic and differ from one another. 
-
-Second, the structure of the latent space, which we examine by linear
+samples: the images should look realistic and differ from one another. Second, the structure of the latent space, which we examine by linear
 interpolation between two latent vectors $z_1$ and $z_2$:
 \begin{equation}
   z(\alpha) = (1 - \alpha)\, z_1 + \alpha\, z_2, \qquad \alpha \in [0, 1].
@@ -232,7 +229,7 @@ Training minimizes the cross-entropy of the true characters $y_t$,
   \mathcal{L}_{\mathrm{CE}} = -\frac{1}{T_{\mathrm{out}}}\sum_{t=1}^{T_{\mathrm{out}}}\log p_t(y_t),
   \label{eq:ce-loss}
 \end{equation}
-averaged over the batch. The character accuracy is the share of positions with $\hat{y}_t=y_t$, the sequence accuracy the share of answers with all positions right. A model that memorizes its training queries scores high on them and low on unseen ones, so the gap between training and test accuracy measures memorization.
+averaged over the batch. The character accuracy is the share of positions where the most probable character $\hat{y}_t=\arg\max p_t$ equals $y_t$, the sequence accuracy the share of answers with all positions right. A model that memorizes its training queries scores high on them and low on unseen ones, so the gap between training and test accuracy measures memorization.
 
 \subsubsection{Task 2.2: Image-to-Text Model}
 \label{sec:theory-task2-2}
@@ -262,12 +259,12 @@ the decoder output $h_t$ for every answer image. This results in a score:
 and by using a softmax on these scores we get the attention weights for each
 character in the query:
 \begin{equation}
-  \displaystyle a_{t,s} = \frac{\exp\big(\text{score}(h_t, \bar{h}_s)\big)}
+  \displaystyle \omega_{t,s} = \frac{\exp\big(\text{score}(h_t, \bar{h}_s)\big)}
                  {\sum_{s'} \exp\big(\text{score}(h_t, \bar{h}_{s'})\big)} .
   \label{eq:attn-weights}
 \end{equation}
  The context vector is the weighted sum
-$c_t = \sum_s a_{t,s} \bar{h}_s$, and it is combined with the decoder output
+$c_t = \sum_s \omega_{t,s} \bar{h}_s$, and it is combined with the decoder output
 as $\tilde{h}_t = \tanh\left(W_c [c_t ; h_t]\right)$, which is then passed on
 to generate the image. Here, $W_a$ and $W_c$ are learned weight matrices.
 
