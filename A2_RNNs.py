@@ -176,7 +176,7 @@ np.random.seed(0)
 torch.manual_seed(0)
 
 
-# In[5]:
+# In[6]:
 
 
 # Illustrate the generated query/answer pairs
@@ -219,7 +219,7 @@ for _ in range(3):
 # 
 # The training queries keep their images, and the random state is restored afterwards, so the later cells draw the same random numbers as before.
 
-# In[ ]:
+# In[7]:
 
 
 # Ali begin: Test-split images: the test queries get digit images drawn from the MNIST test set instead of the training set
@@ -242,7 +242,7 @@ print(f"{len(test_idx_img)} test queries use MNIST test images")
 # The functions below will help with input/output of the data (one-hot encoding and decoding).
 # 
 
-# In[6]:
+# In[8]:
 
 
 # One-hot encoding/decoding the text queries/answers so that they can be processed using RNNs
@@ -271,7 +271,7 @@ y_text_onehot = encode_labels(y_text)
 print(f"X_text_onehot shape: {X_text_onehot.shape}, y_text_onehot shape: {y_text_onehot.shape}")
 
 
-# In[8]:
+# In[9]:
 
 
 # Image-to-text data, split with the same indices as the text model
@@ -307,7 +307,7 @@ assert torch.equal(X_test_text_check, X_text_onehot[test_idx])
 # <img src="https://i.ibb.co/NY7FFTc/Screenshot-2023-11-10-at-09-27-25.png" alt="Screenshot-2023-11-10-at-09-27-25" border="0" width="500">
 # 
 
-# In[7]:
+# In[10]:
 
 
 class Text2TextRNN(nn.Module):
@@ -377,7 +377,7 @@ class Text2TextRNN(nn.Module):
 # 
 # The cell below prints the one-hot rows of '81+24', a few facts about the generated data, and the shape of every tensor inside **Text2TextRNN** for a batch of $B = 4$ queries.
 
-# In[8]:
+# In[11]:
 
 
 # Ali begin: Pipeline analysis: one-hot rows of one query, facts about the data and the tensor shapes inside Text2TextRNN
@@ -433,7 +433,7 @@ show_text2text_shapes()
 # - The decoder never sees its own earlier outputs: all three characters are read from the same context $h_5$, so this single 256-dimensional vector has to hold the whole answer.
 # - Most parameters sit in the decoder (526,336 of 807,181), whose input is the 256-dimensional context instead of a 13-dimensional one-hot vector.
 
-# In[8]:
+# In[12]:
 
 
 # Split into train and test sets
@@ -526,7 +526,7 @@ with torch.no_grad():
 # - Adam with learning rate $10^{-3}$, batch size 64 and 10,000 gradient steps for every split (the setup of Task 2.2), so a smaller training set is seen for more epochs, not for fewer updates.
 # - We also score the final model on its own training queries: a large gap between training and test accuracy is the sign of memorization.
 
-# In[9]:
+# In[13]:
 
 
 # Ali begin: Split experiment helpers: query splits, training for a fixed number of steps, loss and accuracies
@@ -642,7 +642,7 @@ def summarize_runs(results, label):
 # 
 # Nine runs of the one-layer model: three splits, three seeds each.
 
-# In[10]:
+# In[14]:
 
 
 # Ali begin: Split runs: Text2TextRNN on the 50/50, 25/75 and 10/90 splits, three seeds each
@@ -654,7 +654,7 @@ split_results = run_all_splits(lambda: Text2TextRNN(), '1 layer')
 # 
 # Mean ± standard deviation over the three seeds.
 
-# In[11]:
+# In[15]:
 
 
 # Ali begin: Split summary: accuracies per split
@@ -664,7 +664,7 @@ display(summarize_runs(split_results, '1 layer'))
 
 # The curves show the training loss, the validation loss and the validation sequence accuracy after every epoch, against the number of gradient steps (line: mean over the seeds, band: lowest to highest seed).
 
-# In[12]:
+# In[16]:
 
 
 # Ali begin: Split curves: training loss, validation loss and validation sequence accuracy per split
@@ -709,7 +709,7 @@ plot_split_curves({'1 layer': split_results}, 'Text2TextRNN on three train/test 
 
 # The first table gives the test sequence accuracy (%) per label, the second the share of all test queries (%) that end in each error type; its last row is the sequence error rate. Both pool the three seeds.
 
-# In[13]:
+# In[17]:
 
 
 # Ali begin: Failure-mode labels: operands, operator, answer kind, carry or borrow, and the error type of a wrong answer
@@ -787,7 +787,7 @@ display(error_rates(split_labels))
 
 # Left: the test sequence error against the true answer value $v$ (bins of 10, all seeds). The dotted lines mark $v = 0$, where the sign changes, and $v = 100$, where the answer gets a third digit. Right: the same errors split by error type.
 
-# In[14]:
+# In[18]:
 
 
 # Ali begin: Failure-mode plots: error rate against the answer value, and the error types per split
@@ -834,7 +834,7 @@ plot_error_profile({'1 layer': split_labels}, 'Where and how the one-layer model
 
 # The query grid of seed 0: every cell is one query $(a, b)$; gray: a training or validation query, white: a test query answered right, red: a test query answered wrong.
 
-# In[15]:
+# In[19]:
 
 
 # Ali begin: Query grid: training queries and right and wrong test answers over all (a, b) pairs
@@ -870,7 +870,7 @@ plot_query_grid({f'train {r["fraction"]:.0%}': r for r in split_results if r['se
 
 # A few wrong answers of the 10% split (seed 0), at most two per error type:
 
-# In[16]:
+# In[20]:
 
 
 # Ali begin: Failure examples: at most two wrong answers per error type, train 10%, seed 0
@@ -901,7 +901,7 @@ display(example_labels.groupby('error type', sort=False).head(2)
 # - The decoder can follow the same architecture as the Text-to-Text model to produce character logits.
 # 
 
-# In[9]:
+# In[21]:
 
 
 ## Your code: Implement and evaluate the Image-to-Text RNN model
@@ -932,7 +932,7 @@ class I2TRNN(nn.Module):
         return self.fc(out)                                                # (B, 3, 13)
 
 
-# In[10]:
+# In[22]:
 
 
 i2t_check = I2TRNN().to(device)
@@ -941,7 +941,7 @@ with torch.no_grad():
 print(sum(p.numel() for p in i2t_check.parameters()), "parameters")
 
 
-# In[12]:
+# In[23]:
 
 
 I2T_EPOCHS = 50
@@ -998,7 +998,7 @@ i2t_model.load_state_dict(best_state)
 print(f"\nBest epoch: {best_epoch} (validation loss {best_val:.4f})")
 
 
-# In[13]:
+# In[24]:
 
 
 test_loss, test_char, test_seq = i2t_evaluate(i2t_model, Xi_test, yi_test)
@@ -1012,7 +1012,7 @@ pos_acc = (i2t_pred == yi_test).float().mean(dim=0)
 print("Accuracy per answer position:", [f"{a*100:.1f}%" for a in pos_acc])
 
 
-# In[14]:
+# In[25]:
 
 
 Xt_fit, Xt_val, Xt_test = X_text_onehot[fit_idx], X_text_onehot[val_idx], X_text_onehot[test_idx]
@@ -1048,7 +1048,7 @@ def i2t_fit(model, Xtr, ytr, Xva, yva, epochs=I2T_EPOCHS, batch=I2T_BATCH, lr=I2
     return model, hist, best_epoch
 
 
-# In[17]:
+# In[26]:
 
 
 torch.manual_seed(0)
@@ -1061,7 +1061,7 @@ t_loss, t_char, t_seq = i2t_evaluate(t2t_model, Xt_test, yi_test)
 print(f"Text-to-text test: loss {t_loss:.4f} | char acc {t_char*100:.1f}% | seq acc {t_seq*100:.1f}%")
 
 
-# In[19]:
+# In[27]:
 
 
 def predict_all(model, X, batch_size=256):
@@ -1113,7 +1113,7 @@ for (t, p), n in top_confusions(pred_txt):
 # 
 # Both models are trained again with seeds 1 and 2; the two runs above are seed 0. The cell prints the test accuracies per seed, the mean and standard deviation of the sequence accuracy over the three seeds, and the gap between the two models per seed.
 
-# In[ ]:
+# In[28]:
 
 
 # Ali begin: Seed runs: both Task 2.2 models trained again with seeds 1 and 2, next to the seed 0 runs above
@@ -1151,7 +1151,7 @@ print('text-to-text minus image-to-text, test seq acc per seed:', ', '.join(f'{g
 # - The decoder can use `nn.LSTM` followed by deconvolutional layers (`nn.ConvTranspose2d`) to upscale feature maps into $28 \times 28$ images for each time step.
 # 
 
-# In[10]:
+# In[29]:
 
 
 ## Your code: Implement and evaluate the Text-to-Image RNN model
@@ -1204,7 +1204,7 @@ class TTIRNN(nn.Module):
         return img.view(B, n_digits, size, size)
 
 
-# In[11]:
+# In[30]:
 
 
 model = TTIRNN().to(device)
@@ -1213,7 +1213,7 @@ print(model(x).shape)
 print(model.last_attn.shape)
 
 
-# In[12]:
+# In[31]:
 
 
 def train_model(**kwargs):
@@ -1324,7 +1324,7 @@ def train_model(**kwargs):
     return history, best_val
 
 
-# In[13]:
+# In[32]:
 
 
 def evaluate_model(**kwargs):
@@ -1371,7 +1371,7 @@ def evaluate_model(**kwargs):
     return result
 
 
-# In[14]:
+# In[33]:
 
 
 X_train, X_test, y_train, y_test = train_test_split(
@@ -1390,7 +1390,7 @@ result = evaluate_model(model=TTIRNN(), test_dataset=tti_test_data)
 # 
 # A CNN from Assignment 1 is trained to read single answer images (12 classes: digits 0-9, '-' and blank). It is then used to read the generated images, which gives a digit accuracy and a sequence accuracy (all 3 characters correct). The reader's accuracy on the real test images is the upper limit.
 
-# In[15]:
+# In[34]:
 
 
 # Same split as above (random_state=42), now also keeping the answer text for the accuracy check
@@ -1402,7 +1402,7 @@ X_train, X_test, y_train, y_test, yt_train, yt_test = train_test_split(
 
 # ## Classifier classes from Assignment 1
 
-# In[16]:
+# In[35]:
 
 
 class NeuralNetwork(nn.Module):
@@ -1443,7 +1443,7 @@ class NeuralNetwork(nn.Module):
             raise ValueError(f"The last layer must output {self.num_classes} classes, it outputs {out.shape[1]}")
 
 
-# In[17]:
+# In[36]:
 
 
 class ConvoFeatures(nn.Module):
@@ -1500,7 +1500,7 @@ class CNN(nn.Module):
 
 # ## Train the digit reader
 
-# In[18]:
+# In[37]:
 
 
 chars = "0123456789- "
@@ -1526,7 +1526,7 @@ for epoch in range(5):
 
 # ## Digit and sequence accuracy
 
-# In[19]:
+# In[38]:
 
 
 def read_images(imgs):
@@ -1557,7 +1557,7 @@ print(f"reader on GENERATED    | digit acc {d:.3f} | sequence acc {s:.3f}")
 
 # ## Generated vs real examples
 
-# In[20]:
+# In[39]:
 
 
 # Generated (left) vs real (right) answer images, with what the reader sees
@@ -1576,7 +1576,7 @@ for i in range(5):
 # 
 # Type a query like `12+34` or `7-58`; the model draws the answer, the reader reads it back and it is compared with the true answer. Press Enter on an empty line to stop.
 
-# In[21]:
+# In[40]:
 
 
 # The classifier is not right 100% of the time so some times it might miss classify, leading to a wrong verdict about the
@@ -1615,7 +1615,7 @@ def ask_query():
             print(e)
 
 
-# In[29]:
+# In[41]:
 
 
 #ask_query()
@@ -1652,7 +1652,7 @@ for q in ["3+4", "12+34", "58+67", "99+99", "50-50", "7-58", "10-99"]:
 # 
 # The second layer also adds 526,336 parameters. To tell the effect of depth from the effect of size, a third model keeps one layer but widens it to $H = 330$, which gives about as many parameters as the two-layer model.
 
-# In[17]:
+# In[42]:
 
 
 # Ali begin: Stacked encoder: Text2TextRNN with num_layers LSTM layers in the encoder; the decoder gets the top layer's last hidden state
@@ -1677,7 +1677,7 @@ print(f"parameters: one layer {sum(p.numel() for p in Text2TextRNN().parameters(
 # Ali end: Stacked encoder
 
 
-# In[18]:
+# In[43]:
 
 
 # Ali begin: Stacked runs: the two-layer encoder on the same splits and seeds as in Task 2.1
@@ -1685,7 +1685,7 @@ stacked_results = run_all_splits(lambda: Text2TextRNNStacked(num_layers=2), '2 l
 # Ali end: Stacked runs
 
 
-# In[19]:
+# In[44]:
 
 
 # Ali begin: Size control: one layer with H = 330, about as many parameters as the two-layer model, same splits and seeds
@@ -1697,7 +1697,7 @@ wide_results = run_all_splits(lambda: Text2TextRNN(hidden_size=330), '1 layer, H
 # 
 # Mean ± standard deviation over the three seeds, then the change in test sequence accuracy per seed against the one-layer model with $H = 256$ (in percentage points), and the curves of the three encoders.
 
-# In[20]:
+# In[45]:
 
 
 # Ali begin: Depth comparison: accuracies of the three encoders, the paired change per seed, and the curves
@@ -1719,7 +1719,7 @@ plot_split_curves(depth_sets, 'One layer, H = 256 (solid), two layers (dashed) a
 # 
 # The labels of Task 2.1 for the three encoders (all seeds): test sequence accuracy (%) per label, the share of test queries (%) per error type, the error profile, and the query grids of the 10% split.
 
-# In[21]:
+# In[46]:
 
 
 # Ali begin: Depth failure modes: accuracy per label and error types of the three encoders
@@ -1744,7 +1744,7 @@ plot_query_grid({f'{label}, train 10%': r for label, results in depth_sets.items
 # 
 # Three queries with $u = (10, 20, 30)$ and probe outputs $\hat{u} = (12, 20, 28)$: $\sum_i (u_i - \hat{u}_i)^2 = 4 + 0 + 4 = 8$ and $\sum_i (u_i - \bar{u})^2 = 100 + 0 + 100 = 200$, so $R^2 = 1 - 8/200 = 0.96$.
 
-# In[22]:
+# In[47]:
 
 
 # Ali begin: Representation probe: test R^2 of ridge regressions from the encoder context to a, b and the answer value
