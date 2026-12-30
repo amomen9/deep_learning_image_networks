@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# # Introduction to Deep Learning, Assignment 2, Task 2
+# # Introduction to Deep Learning, Image Networks, Task 2
 # 
 # # Introduction
 # 
-# The goal of this assignment is to learn how to use encoder-decoder recurrent neural networks (RNNs) in **PyTorch**. Specifically we will be dealing with a sequence-to-sequence problem and try to build recurrent models that can learn the principles behind simple arithmetic operations (**integer addition and subtraction**).
+# The goal of this task is to learn how to use encoder-decoder recurrent neural networks (RNNs) in **PyTorch**. Specifically we will be dealing with a sequence-to-sequence problem and try to build recurrent models that can learn the principles behind simple arithmetic operations (**integer addition and subtraction**).
 # 
 # <img src="https://i.ibb.co/5Ky5pbk/Screenshot-2023-11-10-at-07-51-21.png" alt="Screenshot-2023-11-10-at-07-51-21" border="0" width="500">
 # 
@@ -1406,7 +1406,7 @@ result = evaluate_model(model=TTIRNN(), test_dataset=tti_test_data)
 
 # # Accuracy of the Text-to-Image model
 # 
-# A CNN from Assignment 1 is trained to read single answer images (12 classes: digits 0-9, '-' and blank). It is then used to read the generated images, which gives a digit accuracy and a sequence accuracy (all 3 characters correct). The reader's accuracy on the real test images is the upper limit.
+# A CNN from our previous project is trained to read single answer images (12 classes: digits 0-9, '-' and blank). It is then used to read the generated images, which gives a digit accuracy and a sequence accuracy (all 3 characters correct). The reader's accuracy on the real test images is the upper limit.
 
 # In[34]:
 
@@ -1418,7 +1418,7 @@ X_train, X_test, y_train, y_test, yt_train, yt_test = train_test_split(
 )
 
 
-# ## Classifier classes from Assignment 1
+# ## Classifier classes from our previous project
 
 # In[35]:
 

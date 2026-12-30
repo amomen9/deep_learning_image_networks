@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# # Introduction to Deep Learning, Assignment 2, Task 1
+# # Introduction to Deep Learning, Image Networks, Task 1
 # 
 # <div style="text-align: right">   </div>
 # 
