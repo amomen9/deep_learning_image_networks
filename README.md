@@ -1,4 +1,4 @@
-# Introduction to Deep Learning - Assignment 2
+# Introduction to Deep Learning - Image Networks
 
 Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026.
 
@@ -10,7 +10,7 @@ Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026.
 ## Repository layout
 
 - **Image_Networks_GenerativeModels.ipynb**, **Image_Networks_RNNs.ipynb**: the two task notebooks
-- **assignment_files/**: the assignment description
+- **assignment_files/**: the task description
 - **Report/ICML 2026/**: the report, LaTeX on the ICML 2026 template
 - **data/**: datasets (not tracked)
 - **checkpoints/**: trained models
