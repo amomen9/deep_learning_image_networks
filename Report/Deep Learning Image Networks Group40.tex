@@ -1,4 +1,4 @@
-%%%%%%%% Introduction to Deep Learning - Assignment 2 %%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%% Introduction to Deep Learning - Image Networks %%%%%%%%%%%%%%%%%%%%%%%%%
 %% Generative Models and Sequence Modelling with PyTorch.
 %% Task 1: generative models (CAE, VAE and GAN) on our own 64x64 image set.
 %% Task 2: encoder-decoder LSTMs for two-digit addition and subtraction, with
@@ -66,7 +66,7 @@
 
 
 
-% preamble.tex belongs to the one-column assignment (geometry, lmodern, its
+% preamble.tex belongs to the one-column report (geometry, lmodern, its
 % own hyperref options) and breaks the ICML layout, so it is not loaded here.
 % \input{preamble}
 
@@ -106,7 +106,7 @@ Generative models learn the distribution of a dataset so that new samples can be
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Introduction}\label{sec:introduction}
 
- In this assignment, we use two of the most widely used generative architectures, the Variational Autoencoder (VAE)~\citep{kingma2014} and the Generative Adversarial Network (GAN)~\citep{goodfellow2014generativeadversarialnetworks}, to produce new images by fitting them on the Oxford 102 Flowers dataset. We also look at sequence-to-sequence models~\citep{sutskever2014} that translate between images and text using Recurrent Neural Networks (RNNs), applied to the addition and subtraction of integers from 0 to 99, given as text or as MNIST digit images.
+ In this work, we use two of the most widely used generative architectures, the Variational Autoencoder (VAE)~\citep{kingma2014} and the Generative Adversarial Network (GAN)~\citep{goodfellow2014generativeadversarialnetworks}, to produce new images by fitting them on the Oxford 102 Flowers dataset. We also look at sequence-to-sequence models~\citep{sutskever2014} that translate between images and text using Recurrent Neural Networks (RNNs), applied to the addition and subtraction of integers from 0 to 99, given as text or as MNIST digit images.
 
 A good generative model should produce high-quality samples and have a meaningful, well-organized latent space. We retrain a convolutional autoencoder (CAE), a VAE and a GAN on these images at $64\times 64\times 3$, sample from the prior $\mathcal{N}(0,I)$, interpolate between latent vectors, and compare the three models. We expect blurrier samples from the VAE than from the GAN, because the VAE's loss compares images pixel by pixel.
 
@@ -273,7 +273,7 @@ The course gave two starter notebooks: the CAE, VAE and GAN networks with their 
 \subsection{Task 1}
 \label{sec:experiments-task1}
 
-% Required by the assignment: a link to our image dataset with a short
+% Required by the task description: a link to our image dataset with a short
 % description; images resized or cropped to 64x64x3.
 
 \paragraph{Data.}
@@ -369,7 +369,7 @@ We use the GAN generator from epoch 85 of run 3 and the VAEs of the last epoch (
 \subsection{Task 2}
 \label{sec:experiments-task2}
 
-% First item of the assignment's Task 2 list: the data generation and one-hot
+% First item of the task description's Task 2 list: the data generation and one-hot
 % encoding, and the tensor shapes and roles of the encoder and decoder LSTMs
 % of the provided Text2TextRNN.
 \paragraph{Data pipeline and reference model.}
@@ -411,7 +411,7 @@ and batch size 64, and keep the weights with the lowest mean absolute pixel
 error on the validation set (20\% of the training data). The test set is that of the image-to-text model, with answer images from the MNIST test set.
 
 To check whether the generated digits are correct, a reader network reads each generated image. It is the convolutional
-network of Assignment~1: two $3\times 3$ convolutions with 32 and 64 channels, each with ReLU and $2\times 2$ max-pooling, then two ReLU layers of 512 units with dropout 0.2 and 12 outputs (ten digits, minus and blank). We train it on the real answer images of the training
+network of our previous report: two $3\times 3$ convolutions with 32 and 64 channels, each with ReLU and $2\times 2$ max-pooling, then two ReLU layers of 512 units with dropout 0.2 and 12 outputs (ten digits, minus and blank). We train it on the real answer images of the training
 set (five epochs, Adam with learning rate $10^{-3}$, batch size 128). We report the \emph{digit accuracy} (positions read correctly) and the \emph{sequence accuracy} (all three correct), with the reader's accuracy on the real test images as an upper limit.
 
 
@@ -689,7 +689,7 @@ Two layers raise the test sequence accuracy for every seed with 50\% (+1.6 to +2
 \section{Discussion}\label{sec:discussion}
 
 \subsection{Task 1}\label{sec:discussion-task1}
-% Comparison of CAE, VAE and GAN by criterion, as the assignment asks:
+% Comparison of CAE, VAE and GAN by criterion, as the task description asks:
 % working principles, loss functions, training stability and sample quality.
 % The paragraphs below refer to Table~\ref{tab:gen-comparison}; its tbd cells
 % are filled from our runs.
