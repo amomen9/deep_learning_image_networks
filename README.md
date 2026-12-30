@@ -36,6 +36,6 @@ jupyter nbconvert --to script Image_Networks_GenerativeModels.ipynb Image_Networ
 
 ## Deliverables
 
-- report: **Report/ICML 2026/Deep Learning Assign2 Group40.pdf**, at most 10 pages
+- report: **Report/Deep Learning Image Networks Group40.pdf**, at most 10 pages
 - the two notebooks and their exported **.py** files
 - every file uploaded on its own on Brightspace, no .zip or .rar
