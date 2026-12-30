@@ -9,7 +9,7 @@ Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026.
 
 ## Repository layout
 
-- **A2_Task1_notebook.ipynb**, **A2_Task2_notebook.ipynb**: the two task notebooks
+- **Image_Networks_GenerativeModels.ipynb**, **Image_Networks_RNNs.ipynb**: the two task notebooks
 - **assignment_files/**: the assignment description
 - **Report/ICML 2026/**: the report, LaTeX on the ICML 2026 template
 - **data/**: datasets (not tracked)
@@ -31,7 +31,7 @@ Open a notebook and run all cells. The first code cell clears the kernel namespa
 Each notebook is exported to a .py file for the submission:
 
 ```bash
-jupyter nbconvert --to script A2_Task1_notebook.ipynb A2_Task2_notebook.ipynb
+jupyter nbconvert --to script Image_Networks_GenerativeModels.ipynb Image_Networks_RNNs.ipynb
 ```
 
 ## Deliverables
