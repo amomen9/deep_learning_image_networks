@@ -1,4 +1,4 @@
-# Introduction to Deep Learning - Assignment 2
+# Introduction to Deep Learning - Image Networks
 
 Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026. Group 40.
 
@@ -12,7 +12,7 @@ Generative Models and Sequence Modelling with PyTorch, Leiden University, 2026. 
 | **Image_Networks_RNNs.py** | export of the Task 2 notebook (deliverable) |
 | **Image_Networks_GenerativeModels_Shell.ipynb**, **Image_Networks_RNNs_Shell.ipynb** | the same two notebooks without outputs (small files to read the code) |
 | **Image_Networks_GenerativeModels_old.ipynb**, **Image_Networks_RNNs_old.ipynb** | the notebooks before the branches were merged, kept for reference |
-| **assignment_desc_files/** | assignment description, grading notes and the course's starter notebooks |
+| **assignment_desc_files/** | task description, grading notes and the course's starter notebooks |
 | **gan_run3_losses.csv** | per-epoch losses and discriminator outputs of the final GAN (run 3), written by its training cell and plotted by the Task 1 notebook |
 | **gan_epoch085_samples.png** | samples of the final GAN at epoch 85 |
 | **weights_saved/ttirnn.pt** | trained text-to-image model, loaded by the Task 2 notebook for the accuracy check |
